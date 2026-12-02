@@ -17,11 +17,16 @@ export type ToolContent = {
   title: string;
   description: string;
   h1: string;
+  /** Short line above the checker. */
+  tagline: string;
   intro: string;
   sections: ArticleSection[];
   faqs: Faq[];
   cta: string;
 };
+
+/** Skip layout and paint for the long explainer until it nears the screen (text stays in the HTML). */
+const BELOW = "[content-visibility:auto] [contain-intrinsic-size:auto_900px]";
 
 const ICONS = { ssl: IconLock, domain: IconGlobe, down: IconPulse } as const;
 
@@ -46,19 +51,19 @@ export function ToolPage({ content: c, kind, crumb, label, placeholder, button }
     <SplitLayout aside={<ToolRail current={c.path} cta={c.cta} />}>
       <JsonLd data={app} />
       <Breadcrumbs items={[{ name: "Free tools", href: "/tools" }, { name: crumb, href: c.path }]} />
-      <p className="label-caps mt-8 text-accent">Free tool</p>
-      <h1 className="mt-3 font-display text-3xl font-medium tracking-tight text-ink sm:text-[2.6rem] sm:leading-[1.1]">{c.h1}</h1>
-      <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">{c.intro}</p>
-      <div className="mt-8">
+      <h1 className="mt-6 font-display text-[1.75rem] font-medium leading-tight tracking-tight text-ink sm:text-4xl sm:leading-[1.1]">{c.h1}</h1>
+      <p className="mt-2 text-base text-muted">{c.tagline}</p>
+      <div className="mt-5">
         <ToolSwitcher current={c.path} />
       </div>
-      <ToolStage className="mt-4" icon={<Icon className="h-4 w-4" />} title={crumb} badge={<StageChip>Free · no signup</StageChip>}>
+      <ToolStage className="mt-3" icon={<Icon className="h-4 w-4" />} title={crumb} badge={<StageChip>Free · no signup</StageChip>}>
         <ToolForm kind={kind} label={label} placeholder={placeholder} button={button} />
       </ToolStage>
-      <div className="mt-16">
+      <p className="mt-16 text-base leading-relaxed text-muted sm:text-lg">{c.intro}</p>
+      <div className={`mt-12 ${BELOW}`}>
         <Article sections={c.sections} />
       </div>
-      <div className="mt-16">
+      <div className={`mt-16 ${BELOW}`}>
         <FaqBlock faqs={c.faqs} />
       </div>
     </SplitLayout>

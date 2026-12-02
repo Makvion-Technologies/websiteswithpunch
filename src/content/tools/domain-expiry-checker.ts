@@ -5,6 +5,8 @@ export const domainChecker = {
   title: "Domain Expiry Checker – Find When a Domain Expires",
   description:
     "Find out when a domain expires, how many days are left and which registrar manages it. Live registry lookup over RDAP. Free, instant, no signup.",
+  /** One line above the checker; the full intro is shown further down the page. */
+  tagline: "See when a domain expires and which registrar holds it.",
   h1: "Domain expiry check",
   intro:
     "Enter a domain to see its registration expiry date, the days left and the registrar of record, read live from the registry using RDAP (the official successor to WHOIS). Free, no signup.",

@@ -62,8 +62,9 @@ export function HeroCheckForm() {
           <button
             type="submit"
             disabled={loading}
+            aria-busy={loading}
             onPointerEnter={preload}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 bg-accent px-5 text-sm font-semibold text-white hover:bg-accent-hover disabled:opacity-80"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 bg-accent px-5 text-sm font-semibold text-white hover:bg-accent-hover disabled:cursor-wait disabled:opacity-70"
           >
             {loading && <span aria-hidden className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
             {loading ? "Checking…" : "Check"}

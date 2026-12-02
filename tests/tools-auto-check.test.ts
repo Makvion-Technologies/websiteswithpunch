@@ -63,3 +63,34 @@ test("is-down pages autorun after mount and show the ECG loader", () => {
   assert.ok(!copy.includes("Press Check now"));
   assert.ok(!copy.includes("when you press the button"));
 });
+
+import { otherChecks, safeHttpUrl, toolHref } from "../src/lib/tools/cross-links";
+import { trialSignupHref } from "../src/lib/signup-link";
+
+test("toolHref carries the domain in ?q= and encodes it", () => {
+  assert.equal(toolHref("ssl", "example.com"), "/tools/ssl-checker?q=example.com");
+  assert.equal(toolHref("down", "a b.com"), "/tools/website-down-checker?q=a%20b.com");
+  assert.equal(toolHref("domain"), "/tools/domain-expiry-checker");
+});
+
+test("otherChecks lists the two other tools for the same host", () => {
+  const r = otherChecks("down", "example.com");
+  assert.deepEqual(r.map((x) => x.kind), ["ssl", "domain"]);
+  assert.equal(r[0].href, "/tools/ssl-checker?q=example.com");
+  assert.deepEqual(otherChecks("ssl", "x.io").map((x) => x.kind), ["down", "domain"]);
+});
+
+test("safeHttpUrl only allows http and https", () => {
+  assert.equal(safeHttpUrl("https://example.com/a?b=1"), "https://example.com/a?b=1");
+  assert.equal(safeHttpUrl("http://example.com"), "http://example.com/");
+  assert.equal(safeHttpUrl("javascript:alert(1)"), null);
+  assert.equal(safeHttpUrl("data:text/html,hi"), null);
+  assert.equal(safeHttpUrl("not a url"), null);
+  assert.equal(safeHttpUrl(null), null);
+});
+
+test("trialSignupHref picks Starter and keeps a clean site", () => {
+  assert.equal(trialSignupHref("Example.com"), "/signup?plan=starter&site=example.com");
+  assert.equal(trialSignupHref("bad host"), "/signup?plan=starter");
+  assert.equal(trialSignupHref(), "/signup?plan=starter");
+});
