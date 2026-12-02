@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { loadAccount } from "@/lib/account-load";
 import { getEffectivePlan, getUserEffectiveSiteLimit, planDisplayName } from "@/lib/plans";
 import { HEARTBEATS } from "@/lib/heartbeats/config";
 import { inTrial } from "@/lib/admin/plan-mix";
@@ -16,13 +16,10 @@ export async function DashShell({ children }: { children: React.ReactNode }) {
   const session = await getSession();
   if (!session?.user) redirect("/login");
   if (session.user.verified === false) redirect("/verify-email");
-  const [user, used] = await Promise.all([
-    prisma.user.findUnique({
-      where: { id: session.user.id },
-      select: { plan: true, dodoStatus: true, sitePackCount: true, pendingSitePackCount: true, pendingPackChangeAt: true, legacyFree: true, trialEndsAt: true, trialConvertedAt: true },
-    }),
-    prisma.site.count({ where: { userId: session.user.id, locked: false } }),
-  ]);
+  // Same memoised read the page itself uses (loadAccount), so opening /dashboard or /plan runs
+  // one user + sites round trip for shell and page together instead of two.
+  const { user, sites } = await loadAccount(session.user.id);
+  const used = sites.filter((s) => !s.locked).length;
   if (!user) redirect("/login");
   const plan = getEffectivePlan(user.plan, user.dodoStatus);
   // legacyFree: "free" is the 1-site Free plan only for accounts from before paid-only pricing;

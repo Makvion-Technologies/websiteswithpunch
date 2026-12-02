@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { buildIncidents } from "@/lib/analytics";
+import { loadIncidents } from "@/lib/incidents-sql";
 import { percentOf, uptimeDays } from "@/lib/uptime-days";
 import type { AccountSite } from "@/lib/account-load";
 
@@ -12,27 +12,21 @@ const WEEK = 7 * 86_400_000;
 /** Everything the overview shows beyond the account itself, in one parallel round trip. */
 export async function loadOverview(userId: string, active: AccountSite[], weeklyReport: boolean, heartbeatsOn: boolean) {
   const ids = active.map((s) => s.id);
-  const [days, checks, channels, pages, hbs] = await Promise.all([
+  const [days, found, channels, pages, hbs] = await Promise.all([
     uptimeDays(ids, 30),
-    ids.length
-      ? prisma.checkResult.findMany({
-          where: { siteId: { in: ids }, checkedAt: { gte: new Date(Date.now() - WEEK) } },
-          orderBy: { checkedAt: "asc" },
-          select: { siteId: true, status: true, statusCode: true, latencyMs: true, error: true, checkedAt: true },
-        })
-      : Promise.resolve([]),
+    // Only the outages come back (computed in SQL), not every check row of the week.
+    loadIncidents(ids, new Date(Date.now() - WEEK)),
     prisma.alertChannel.findMany({ where: { userId, enabled: true }, select: { kind: true, name: true } }),
     prisma.statusPage.count({ where: { userId } }),
     heartbeatsOn ? prisma.heartbeat.count({ where: { userId } }) : Promise.resolve(0),
   ]);
   const names = new Map(active.map((s) => [s.id, s.name]));
-  const incidents: OverviewIncident[] = ids
-    .flatMap((id) =>
-      buildIncidents(checks.filter((c) => c.siteId === id)).map((i) => ({
-        siteId: id, siteName: names.get(id) ?? "Site", startedAt: i.startedAt, durationMs: i.durationMs, ongoing: !i.endedAt,
-        reason: i.error || (i.statusCode ? `HTTP ${i.statusCode}` : null),
-      })),
-    )
+  const incidents: OverviewIncident[] = found
+    .map((i) => ({
+      siteId: i.siteId, siteName: names.get(i.siteId) ?? "Site", startedAt: i.startedAt.toISOString(),
+      durationMs: i.endedAt ? i.endedAt.getTime() - i.startedAt.getTime() : null, ongoing: !i.endedAt,
+      reason: i.error || (i.statusCode ? `HTTP ${i.statusCode}` : null),
+    }))
     .sort((a, b) => b.startedAt.localeCompare(a.startedAt));
   const expiries: OverviewExpiry[] = active
     .flatMap((s) => [
