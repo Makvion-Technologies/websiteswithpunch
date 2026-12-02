@@ -1,4 +1,5 @@
 import type { Block } from "@/lib/blog/markdown";
+import { CodeBlock } from "./CodeBlock";
 import { Figure } from "./figures";
 import { Inline } from "./Inline";
 
@@ -57,14 +58,7 @@ export function Prose({ blocks }: { blocks: Block[] }) {
               </ol>
             );
           case "code":
-            return (
-              <div key={k} className="mt-6 border border-rule bg-surface">
-                {b.lang && <p className="label-caps border-b border-rule px-4 py-2">{b.lang}</p>}
-                <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink">
-                  <code>{b.code}</code>
-                </pre>
-              </div>
-            );
+            return <CodeBlock key={k} lang={b.lang} code={b.code} />;
           case "table":
             return (
               <div key={k} className="mt-6 overflow-x-auto border border-rule bg-surface">

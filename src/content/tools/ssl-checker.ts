@@ -5,6 +5,8 @@ export const sslChecker = {
   title: "SSL Checker – Check a Certificate's Expiry Date Free",
   description:
     "Check any site's SSL certificate: issuer, expiry date, days left, the hostnames it covers and whether browsers trust it. Free, instant, no signup.",
+  /** One line above the checker; the full intro is shown further down the page. */
+  tagline: "See when a site's SSL certificate expires and who issued it.",
   h1: "SSL certificate checker",
   intro:
     "Enter a domain to read the SSL/TLS certificate it serves on port 443: the issuer, the expiry date, how many days are left, the hostnames it covers and whether browsers will trust it. Free, no signup.",
