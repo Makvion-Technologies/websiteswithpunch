@@ -13,3 +13,9 @@ export function signupHref(site?: string | null) {
   const host = site ? cleanSiteParam(site) : null;
   return host ? `/signup?site=${encodeURIComponent(host)}` : "/signup";
 }
+
+/** Starter (the 30-day trial) signup, with the checked site carried along when there is one. */
+export function trialSignupHref(site?: string | null) {
+  const host = site ? cleanSiteParam(site) : null;
+  return host ? `/signup?plan=starter&site=${encodeURIComponent(host)}` : "/signup?plan=starter";
+}

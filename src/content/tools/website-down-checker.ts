@@ -6,6 +6,8 @@ export const downChecker = {
   title: "Check If a Website Is Down Right Now – Free Status Checker",
   description:
     "Check if a website is down for everyone or just you. See the live HTTP status, response time and where redirects end up. Free, instant, no signup.",
+  /** One line above the checker; the full intro is shown further down the page. */
+  tagline: "Is it down for everyone or just you? We load the site from our server.",
   h1: "Check if a website is down",
   intro:
     "Enter a website to load it from our server, not your device. You'll see whether it answered, the HTTP status code, how long it took and where any redirects ended up, so you know if it's down for everyone or just for you. Free, no signup.",

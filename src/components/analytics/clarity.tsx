@@ -18,14 +18,18 @@ function isProduction(): boolean {
   return vercelEnv === "production";
 }
 
-/** Microsoft Clarity session replay and heatmaps. Skipped on /admin. */
+/**
+ * Microsoft Clarity session replay and heatmaps. Skipped on /admin. Loaded with lazyOnload (after the
+ * window load event, when the browser is idle) so its DOM observers never compete with hydration,
+ * the first paint or the first taps; visits that bounce earlier are not recorded.
+ */
 export function MicrosoftClarity() {
   const pathname = usePathname();
   if (!isProduction()) return null;
   if (pathname.startsWith("/admin")) return null;
 
   return (
-    <Script id="microsoft-clarity" strategy="afterInteractive">
+    <Script id="microsoft-clarity" strategy="lazyOnload">
       {`
         (function(c,l,a,r,i,t,y){
           c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};

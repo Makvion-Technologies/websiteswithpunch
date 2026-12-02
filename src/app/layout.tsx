@@ -27,16 +27,20 @@ const OG_IMAGE = {
   alt: `${SITE_NAME}: uptime, SSL and domain expiry monitoring`,
 };
 
+// preload: false for both fonts: the text paints at once in the size-matched fallback and swaps when the
+// font arrives, instead of 73 KB of fonts competing with the stylesheet for the first paint on slow phones.
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-body",
   display: "swap",
+  preload: false,
 });
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-display",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {

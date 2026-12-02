@@ -1,3 +1,6 @@
+import type { ReactNode } from "react";
+import { ExternalLink } from "./ExternalLink";
+
 type Data = Record<string, unknown>;
 type Tone = "ok" | "warn" | "bad";
 
@@ -24,13 +27,14 @@ function Headline({ tone, big, small }: { tone: Tone; big: string; small: string
   );
 }
 
-function Rows({ rows }: { rows: [string, string][] }) {
+/** Plain key/value list: reads as data (no boxes, no hover), only links inside it are clickable. */
+function Rows({ rows }: { rows: [string, ReactNode][] }) {
   return (
-    <dl className="mt-5 grid gap-px border border-rule bg-rule sm:grid-cols-2">
+    <dl className="mt-5 cursor-default divide-y divide-rule border-y border-rule">
       {rows.map(([k, v]) => (
-        <div key={k} className="min-w-0 bg-bg px-4 py-3">
-          <dt className="text-xs text-muted">{k}</dt>
-          <dd className="mt-0.5 break-words text-sm font-medium text-ink">{v}</dd>
+        <div key={k} className="grid min-w-0 gap-0.5 py-2.5 sm:grid-cols-[10rem_1fr] sm:gap-4">
+          <dt className="text-xs text-muted sm:pt-0.5">{k}</dt>
+          <dd className="min-w-0 break-words text-sm font-medium text-ink">{v}</dd>
         </div>
       ))}
     </dl>
@@ -102,7 +106,7 @@ export function DownResultView({ d }: { d: Data }) {
       <Rows rows={[
         ["Status code", code ? String(code) : "—"],
         ["Response time", ms !== null ? `${ms} ms` : "—"],
-        ["Final URL", str(d.finalUrl) ?? "—"],
+        ["Final URL", <ExternalLink key="url" url={d.finalUrl} />],
         ["Checked", date(d.checkedAt) + " " + (str(d.checkedAt) ? new Date(String(d.checkedAt)).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) : "")],
       ]} />
     </>

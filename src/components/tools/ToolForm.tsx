@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { startTransition, useEffect, useRef, useState, type FormEvent } from "react";
 import { ToolResult, ToolResultSkeleton, type ToolKind } from "./ToolResult";
 import { isAutomatedBrowser, queryFromSearch, sharedToolGet } from "@/lib/tools/auto-check";
 
@@ -16,6 +16,12 @@ type Props = {
   /** Run the initial (or locked) value once after mount, e.g. /is-down/<site>. */
   autorun?: boolean;
   checkingLabel?: string;
+};
+
+const STATUS: Record<ToolKind, string> = {
+  down: "Checking status…",
+  ssl: "Reading the certificate…",
+  domain: "Looking up the registration…",
 };
 
 /**
@@ -37,6 +43,7 @@ export function ToolForm({
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
   const seq = useRef(0);
+  const area = useRef<HTMLDivElement>(null);
 
   async function run(q: string) {
     const v = q.trim();
@@ -51,7 +58,8 @@ export function ToolForm({
       if (id !== seq.current) return;
       if (!res.ok) setError(typeof res.data.error === "string" ? res.data.error : "The check failed. Please try again.");
       else {
-        setResult(res.data);
+        // Rendering the result is not urgent: keep the page responsive to taps while it paints.
+        startTransition(() => setResult(res.data));
         if (!locked) {
           const url = new URL(window.location.href);
           url.searchParams.delete("url");
@@ -81,13 +89,20 @@ export function ToolForm({
   function submit(e: FormEvent) {
     e.preventDefault();
     void run(value);
+    // On phones the answer lands below the fold: bring it up so nobody keeps tapping the button.
+    requestAnimationFrame(() => {
+      const el = area.current;
+      if (!el || el.getBoundingClientRect().top < window.innerHeight * 0.6) return;
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+    });
   }
 
   const id = `tool-${kind}`;
-  const pending = checkingLabel ?? "Checking…";
+  const pending = checkingLabel ?? STATUS[kind];
   return (
     <div>
-      <form onSubmit={submit} noValidate>
+      <form onSubmit={submit} noValidate aria-busy={loading}>
         <label htmlFor={id} className="text-sm font-medium text-ink">{label}</label>
         <div className="mt-2 flex flex-col gap-3 sm:flex-row">
           <input
@@ -115,7 +130,8 @@ export function ToolForm({
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 bg-accent px-6 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-80"
+            aria-busy={loading}
+            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 bg-accent px-6 text-sm font-medium text-white hover:bg-accent-hover disabled:cursor-wait disabled:opacity-70 sm:min-w-[9.5rem]"
           >
             {loading && <span aria-hidden className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
             {loading ? "Checking…" : result ? "Check again" : button}
@@ -125,7 +141,7 @@ export function ToolForm({
           <p id={`${id}-error`} role="alert" className="mt-2 text-sm font-medium text-danger">{error}</p>
         )}
       </form>
-      <div aria-live="polite">
+      <div ref={area}>
         {loading && <ToolResultSkeleton label={pending} />}
         {result && <ToolResult kind={kind} data={result} />}
       </div>
