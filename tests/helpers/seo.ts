@@ -72,14 +72,107 @@ export function nodesOf(blocks: unknown[]): Record<string, unknown>[] {
   return nodes;
 }
 
-export const visibleText = (html: string) =>
-  html
-    .replace(/<script[\s\S]*?<\/script>/g, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&#x27;|&#39;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/<!-- -->/g, "")
-    .replace(/\s+/g, " ");
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: "\u00A0",
+  middot: "\u00B7",
+  mdash: "\u2014",
+  ndash: "\u2013",
+  "#39": "'",
+  "#x27": "'",
+};
+
+/** Decode HTML entities in one pass so `&amp;lt;` stays `&lt;` and is never unescaped twice. */
+function decodeEntities(text: string): string {
+  return text.replace(/&(#x[0-9a-f]+|#[0-9]+|amp|lt|gt|quot|apos|#39|#x27|nbsp|middot|mdash|ndash);/gi, (_m, raw: string) => {
+    const key = raw.toLowerCase();
+    if (key in NAMED_ENTITIES) return NAMED_ENTITIES[key];
+    if (key.startsWith("#x")) {
+      const cp = Number.parseInt(key.slice(2), 16);
+      return Number.isInteger(cp) && cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : _m;
+    }
+    if (key.startsWith("#")) {
+      const cp = Number.parseInt(key.slice(1), 10);
+      return Number.isInteger(cp) && cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : _m;
+    }
+    return _m;
+  });
+}
+
+const HIDDEN = new Set(["script", "style", "noscript"]);
+
+function tagNameAt(html: string, from: number): { name: string; close: boolean; end: number } | null {
+  if (html.charCodeAt(from) !== 60 /* < */) return null;
+  let i = from + 1;
+  const n = html.length;
+  while (i < n && (html[i] === " " || html[i] === "\t" || html[i] === "\n" || html[i] === "\r")) i++;
+  const close = html[i] === "/";
+  if (close) i++;
+  const start = i;
+  while (i < n) {
+    const c = html.charCodeAt(i);
+    if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c === 45) i++;
+    else break;
+  }
+  if (i === start) return null;
+  const end = html.indexOf(">", i);
+  return { name: html.slice(start, i).toLowerCase(), close, end: end === -1 ? n : end + 1 };
+}
+
+function skipUntilClose(html: string, from: number, name: string): number {
+  let i = from;
+  const n = html.length;
+  while (i < n) {
+    if (html.charCodeAt(i) === 60 /* < */) {
+      const tag = tagNameAt(html, i);
+      if (tag && tag.close && tag.name === name) return tag.end;
+    }
+    i++;
+  }
+  return n;
+}
+
+/**
+ * Visible text of an HTML document: a character-level tokenizer (not a tag-filter regexp) drops
+ * comments, tags, and script/style/noscript bodies, then decodes entities once.
+ */
+export function visibleText(html: string): string {
+  let out = "";
+  let i = 0;
+  const n = html.length;
+  while (i < n) {
+    if (html.charCodeAt(i) !== 60 /* < */) {
+      const start = i;
+      i = html.indexOf("<", start);
+      if (i === -1) {
+        out += html.slice(start);
+        break;
+      }
+      out += html.slice(start, i);
+      continue;
+    }
+    if (html.startsWith("<!--", i)) {
+      const end = html.indexOf("-->", i + 4);
+      i = end === -1 ? n : end + 3;
+      continue;
+    }
+    if (html.startsWith("<!", i) || html.startsWith("<?", i)) {
+      const end = html.indexOf(">", i + 2);
+      i = end === -1 ? n : end + 1;
+      continue;
+    }
+    const tag = tagNameAt(html, i);
+    if (!tag) {
+      out += "<";
+      i++;
+      continue;
+    }
+    i = tag.end;
+    if (!tag.close && HIDDEN.has(tag.name)) i = skipUntilClose(html, i, tag.name);
+  }
+  return decodeEntities(out).replace(/\s+/g, " ");
+}

@@ -9,6 +9,17 @@ import { SITE_URL } from "../src/lib/site-config";
 
 const ISO_WITH_TZ = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
 
+test("visibleText strips any-case script/style and decodes entities in one pass", () => {
+  const html = `<!DOCTYPE html><p>Hello&nbsp;&amp; welcome</p><SCRIPT>secret()</SCRIPT><Style>.x{}</style><p>cost &amp;lt; $5 &quot;quoted&quot; &#39;ok&#x27;</p>`;
+  const text = visibleText(html);
+  assert.ok(!/secret/i.test(text), "script body must be dropped, including upper-case SCRIPT");
+  assert.ok(!text.includes(".x{}"), "style body must be dropped");
+  assert.match(text, /Hello\s*&\s*welcome/);
+  assert.ok(text.includes('&lt;'), "single-pass: &amp;lt; must stay as &lt;, not become <");
+  assert.ok(!text.includes("< $5"), "must not double-unescape &amp;lt;");
+  assert.ok(text.includes('"quoted"') && text.includes("'ok'"));
+});
+
 type Node = Record<string, unknown>;
 const asNodes = (v: unknown) => v as Node[];
 
