@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { NextAuthOptions, getServerSession, type Session, type User } from "next-auth";
 import type { JWT } from "next-auth/jwt";
 import CredentialsProvider from "next-auth/providers/credentials";
@@ -127,6 +128,9 @@ const readOnlyOptions: NextAuthOptions = {
   callbacks: { jwt: ({ token }) => token, session },
 };
 
-export function getSession() {
-  return getServerSession(readOnlyOptions);
-}
+/**
+ * Memoised per server request (React cache): the app layout, dashboard layout, shell and page
+ * each ask for the session, and the JWT is decoded once instead of four or five times. Outside a
+ * React render (route handlers, tests) it simply calls through.
+ */
+export const getSession = cache(() => getServerSession(readOnlyOptions));

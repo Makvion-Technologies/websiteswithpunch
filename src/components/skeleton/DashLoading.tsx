@@ -40,10 +40,11 @@ function Rows({ n, title }: { n: number; title: string }) {
   );
 }
 
-function Overview() {
+/** Tiles and lists of the overview; also the <Suspense> fallback while its data streams in. */
+export function OverviewBodySkeleton() {
   return (
-    <div className="space-y-6">
-      <Header title="Overview" text="Welcome back. Here's what needs you today." button="Add site" />
+    <div className="space-y-6" role="status" aria-busy="true">
+      <SkStatus label="Loading overview…" />
       <div className="grid grid-cols-2 gap-px border border-rule bg-rule lg:grid-cols-4">
         {["Monitors up", "Incidents", "Uptime", "Next expiry"].map((t) => (
           <div key={t} className="bg-surface p-4">
@@ -57,6 +58,15 @@ function Overview() {
         <div className="space-y-6"><Rows n={1} title="Needs attention" /><Rows n={3} title="Incidents, last 7 days" /></div>
         <div className="space-y-6"><Rows n={3} title="Upcoming expiries" /><Rows n={2} title="Alerts go to" /></div>
       </div>
+    </div>
+  );
+}
+
+function Overview() {
+  return (
+    <div className="space-y-6">
+      <Header title="Overview" text="Welcome back. Here's what needs you today." button="Add site" />
+      <OverviewBodySkeleton />
     </div>
   );
 }

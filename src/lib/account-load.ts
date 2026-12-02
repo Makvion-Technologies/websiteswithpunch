@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Prisma, User } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { resolvePackCountForLimit } from "@/lib/plans";
@@ -39,10 +40,12 @@ function isSettled(user: User, sites: AccountSite[], now = new Date()): boolean 
 }
 
 /**
- * User + sites for the dashboard and /plan in one parallel round trip. Only when a pending
- * change is due (or sites need locking/unlocking) does it run the enforce step and re-read.
+ * User + sites for the dashboard, /plan and the shared sidebar shell in one parallel round trip.
+ * Memoised per request (React cache), so the shell and the page rendered inside it share one read.
+ * Only when a pending change is due (or sites need locking/unlocking) does it run the enforce
+ * step and re-read.
  */
-export async function loadAccount(userId: string) {
+export const loadAccount = cache(async (userId: string) => {
   const read = () =>
     Promise.all([
       prisma.user.findUnique({ where: { id: userId } }),
@@ -58,4 +61,4 @@ export async function loadAccount(userId: string) {
     [user, sites] = await read();
   }
   return { user, sites };
-}
+});

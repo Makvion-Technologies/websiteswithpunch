@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { buildIncidents } from "@/lib/analytics";
+import { loadCheckStats, loadIncidents } from "@/lib/incidents-sql";
 import { percentOf } from "@/lib/uptime-days";
 
 export type ReportSite = { id: string; name: string; url: string; uptime: number | null; incidents: number; downMs: number; avgMs: number | null };
@@ -25,26 +25,22 @@ export async function buildWeeklyReport(userId: string, now = Date.now()): Promi
     orderBy: { createdAt: "asc" },
   });
   const ids = sites.map((s) => s.id);
-  const [checks, missed] = await Promise.all([
-    ids.length
-      ? prisma.checkResult.findMany({
-          where: { siteId: { in: ids }, checkedAt: { gte: since } },
-          orderBy: { checkedAt: "asc" },
-          select: { siteId: true, status: true, statusCode: true, latencyMs: true, error: true, checkedAt: true },
-        })
-      : Promise.resolve([]),
+  // Counts and outages are computed in SQL: no check rows are downloaded for the week.
+  const [stats, found, missed] = await Promise.all([
+    loadCheckStats(ids, since),
+    loadIncidents(ids, since),
     prisma.heartbeatEvent.count({ where: { kind: "down", at: { gte: since }, heartbeat: { userId } } }),
   ]);
+  const statsBySite = new Map(stats.map((r) => [r.siteId, r]));
   const list: ReportSite[] = sites.map((s) => {
-    const mine = checks.filter((c) => c.siteId === s.id);
-    const inc = buildIncidents(mine);
-    const ms = mine.map((c) => c.latencyMs).filter((v): v is number => v != null && v > 0);
+    const st = statsBySite.get(s.id);
+    const inc = found.filter((i) => i.siteId === s.id);
     return {
       id: s.id, name: s.name, url: s.url,
-      uptime: percentOf([{ total: mine.length, up: mine.filter((c) => c.status === "up").length }]),
+      uptime: percentOf([{ total: st?.total ?? 0, up: st?.up ?? 0 }]),
       incidents: inc.length,
-      downMs: inc.reduce((n, i) => n + (i.durationMs ?? 0), 0),
-      avgMs: ms.length ? Math.round(ms.reduce((a, b) => a + b, 0) / ms.length) : null,
+      downMs: inc.reduce((n, i) => n + (i.endedAt ? i.endedAt.getTime() - i.startedAt.getTime() : 0), 0),
+      avgMs: st?.avgMs ?? null,
     };
   });
   const expiries: ReportExpiry[] = [];
@@ -60,7 +56,7 @@ export async function buildWeeklyReport(userId: string, now = Date.now()): Promi
     from: since.toISOString().slice(0, 10),
     to: new Date(now).toISOString().slice(0, 10),
     sites: list.sort((a, b) => (a.uptime ?? 101) - (b.uptime ?? 101)),
-    uptime: percentOf([{ total: checks.length, up: checks.filter((c) => c.status === "up").length }]),
+    uptime: percentOf(stats),
     incidents: list.reduce((n, s) => n + s.incidents, 0),
     expiries,
     cronMissed: missed,
