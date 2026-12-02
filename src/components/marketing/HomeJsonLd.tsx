@@ -1,6 +1,6 @@
 import { planOffers } from "@/lib/seo/offers";
 import { faqs } from "./home-content";
-import { TOUR } from "./tour-content";
+import { tourVideoObject } from "@/lib/seo/structured-data";
 import { SITE_ALT_NAMES, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site-config";
 
 /**
@@ -45,17 +45,7 @@ export function HomeJsonLd() {
         publisher: { "@id": `${SITE_URL}/#organization` },
         offers: planOffers(),
       },
-      {
-        "@type": "VideoObject",
-        "@id": `${SITE_URL}/#tour`,
-        name: TOUR.name,
-        description: TOUR.description,
-        thumbnailUrl: [`${SITE_URL}${TOUR.posterJpg}`],
-        contentUrl: `${SITE_URL}${TOUR.mp4}`,
-        uploadDate: TOUR.uploadDate,
-        duration: TOUR.isoDuration,
-        publisher: { "@id": `${SITE_URL}/#organization` },
-      },
+      tourVideoObject(),
       {
         "@type": "FAQPage",
         "@id": `${SITE_URL}/#faq`,

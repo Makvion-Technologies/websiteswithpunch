@@ -2,12 +2,12 @@ import type { ArticleSection, Faq } from "@/components/seo/types";
 
 export const domainChecker = {
   path: "/tools/domain-expiry-checker",
-  title: "Domain Expiry Checker – Find When a Domain Expires",
+  title: "Free Domain Expiry Checker – WHOIS & RDAP Lookup",
   description:
-    "Find out when a domain expires, how many days are left and which registrar manages it. Live registry lookup over RDAP. Free, instant, no signup.",
+    "Free domain expiry checker: look up when any domain expires, how many days are left and who the registrar is, via live RDAP and WHOIS data. No signup.",
   /** One line above the checker; the full intro is shown further down the page. */
   tagline: "See when a domain expires and which registrar holds it.",
-  h1: "Domain expiry check",
+  h1: "Domain expiry checker",
   intro:
     "Enter a domain to see its registration expiry date, the days left and the registrar of record, read live from the registry using RDAP (the official successor to WHOIS). Free, no signup.",
   sections: [

@@ -1,22 +1,13 @@
 import Link from "next/link";
-import { SITE_URL } from "@/lib/site-config";
+import { breadcrumbList, type Crumb } from "@/lib/seo/structured-data";
 import { JsonLd } from "./JsonLd";
 
-export type Crumb = { name: string; href: string };
+export type { Crumb };
 
 /** Visible breadcrumb trail plus matching BreadcrumbList structured data. Home is implied. */
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
   const all = [{ name: "Home", href: "/" }, ...items];
-  const data = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: all.map((c, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      name: c.name,
-      item: `${SITE_URL}${c.href === "/" ? "/" : c.href}`,
-    })),
-  };
+  const data = breadcrumbList(items);
   return (
     <nav aria-label="Breadcrumb" className="text-xs text-muted">
       <JsonLd data={data} />

@@ -9,8 +9,8 @@ import { CUSTOM_MAX_SITES, PLANS } from "@/lib/plans";
 import { planOffers } from "@/lib/seo/offers";
 import { SITE_NAME, SITE_URL } from "@/lib/site-config";
 
-const title = "Uptime Monitoring Pricing – From $5/month";
-const description = `Starter $${PLANS.starter.price}/mo for ${PLANS.starter.siteLimit} sites with a 30-day free trial, Pro $${PLANS.pro.price} for ${PLANS.pro.siteLimit}, Business $${PLANS.business.price} for ${PLANS.business.siteLimit}, Custom up to ${CUSTOM_MAX_SITES}. Uptime, SSL and domain expiry checks.`;
+const title = "Uptime Monitoring Pricing: $5/mo, 30-Day Free Trial";
+const description = `Starter $${PLANS.starter.price}/mo ($${PLANS.starter.price * 10}/yr) with a 30-day free trial, Pro $${PLANS.pro.price}/mo, Business $${PLANS.business.price}/mo, Custom up to ${CUSTOM_MAX_SITES} sites. Uptime, SSL and domain expiry checks.`;
 
 export const metadata: Metadata = {
   title: { absolute: title },

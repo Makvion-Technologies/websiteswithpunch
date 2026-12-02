@@ -3,12 +3,12 @@ import { byCadence, UPTIME_EVERY } from "@/lib/monitor/config";
 
 export const downChecker = {
   path: "/tools/website-down-checker",
-  title: "Check If a Website Is Down Right Now – Free Status Checker",
+  title: "Free Website Down Checker – Is It Down Right Now?",
   description:
-    "Check if a website is down for everyone or just you. See the live HTTP status, response time and where redirects end up. Free, instant, no signup.",
+    "Free website down checker: see if a site is down for everyone or just you. Live HTTP status, response time and redirects. Instant, no signup.",
   /** One line above the checker; the full intro is shown further down the page. */
   tagline: "Is it down for everyone or just you? We load the site from our server.",
-  h1: "Check if a website is down",
+  h1: "Website down checker: is a site down?",
   intro:
     "Enter a website to load it from our server, not your device. You'll see whether it answered, the HTTP status code, how long it took and where any redirects ended up, so you know if it's down for everyone or just for you. Free, no signup.",
   sections: [

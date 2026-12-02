@@ -63,7 +63,7 @@ ICANN's policies cover gTLDs. Country-code domains (ccTLDs) such as .uk, .in, .d
 3. **Renew for several years** for domains that matter. Most registrars allow up to ten years ahead.
 4. **Keep all domains in as few registrar accounts as possible,** with two people who can log in. Agencies often find client domains spread across a dozen accounts nobody remembers.
 5. **Lock the domain** (registrar lock / transfer lock) so it can't be moved without your approval.
-6. **Track expiry dates yourself.** Registrar emails go to one inbox. An independent check catches what that inbox misses. Look up any domain's date with the free [domain expiry checker](/tools/domain-expiry-checker), which reads it live from the registry over RDAP. Or track every client domain on one dashboard with [domain expiry monitoring](/domain-expiry-monitoring), which emails you at 30, 7 and 1 days before expiry.
+6. **Track expiry dates yourself.** Registrar emails go to one inbox. An independent check catches what that inbox misses. Look up any domain's date with the free [domain expiry checker](/tools/domain-expiry-checker), which reads it live from the registry over RDAP. Or track every client domain on one dashboard with [domain expiry monitoring](/domain-expiry-monitoring), which emails you at 30, 7 and 1 days before expiry. It's part of every plan from $5/month with a 30-day free trial; see [pricing](/pricing) and the other [monitoring features](/features).
 
 ## What to do right now if your domain has expired
 
@@ -71,4 +71,4 @@ ICANN's policies cover gTLDs. Country-code domains (ccTLDs) such as .uk, .in, .d
 - **Expired but not deleted:** renew at your registrar today.
 - **In redemption:** contact the same registrar and ask for a restore. Ask for the fee in writing first.
 - **Pending delete or released:** you can't restore it. Watch for the release and try to register it again, or approach whoever registered it.
-- **Afterwards:** check that DNS, email, SSL certificates and any verification records all work again. An expired domain often takes the SSL certificate down with it, because renewal validation fails while DNS is interrupted. See [SSL certificate expired: how to fix it fast](/blog/ssl-certificate-expired).
+- **Afterwards:** check that DNS, email, SSL certificates and any verification records all work again. An expired domain often takes the SSL certificate down with it, because renewal validation fails while DNS is interrupted. Confirm with the [SSL checker](/tools/ssl-checker) and, if the site still won't load, the [website down checker](/tools/website-down-checker). Then see [SSL certificate expired: how to fix it fast](/blog/ssl-certificate-expired).

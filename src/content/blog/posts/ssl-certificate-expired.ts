@@ -3,10 +3,10 @@ import body from "./ssl-certificate-expired.md";
 
 export const post: BlogPost = {
   slug: "ssl-certificate-expired",
-  title: "SSL Certificate Expired? How to Fix It Fast",
+  title: "SSL Certificate Expired? How to Fix It in Minutes",
   h1: "SSL certificate expired? How to fix it fast and stop it happening again",
   description:
-    "Fix an expired SSL certificate on Certbot, cPanel, a managed host or a paid CA. Solve \"renewed but still expired\", and stop it happening again.",
+    "SSL certificate expired? Confirm it with a free SSL checker, renew on Certbot, cPanel or your host, fix \"renewed but still expired\", prevent repeats.",
   category: "ssl",
   query: "ssl certificate expired how to fix",
   published: "2026-11-11",

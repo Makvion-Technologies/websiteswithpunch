@@ -1,6 +1,17 @@
 Certbot is the most common way to run Let's Encrypt on your own server, and it normally renews certificates without anyone touching it. "Normally" is the problem. When renewal breaks, nothing tells you until visitors see a certificate warning. Let's Encrypt itself stopped sending expiry reminder emails on 4 June 2025.
 
-This guide shows how to check that renewal is really set up, how to test it safely, how to reload your web server automatically, and how to fix the most common failures.
+This guide shows how to run `certbot renew`, how to force a renewal with `--force-renewal`, how to check that the systemd timer or cron job really runs, how to reload your web server automatically, and how to fix the most common failures.
+
+## Quick answers: certbot renew, force renew and the timer
+
+| You want to | Run this |
+| --- | --- |
+| Renew every certificate that is due | `sudo certbot renew` |
+| Test renewal without changing anything | `sudo certbot renew --dry-run` |
+| Force one certificate to renew now | `sudo certbot renew --cert-name example.com --force-renewal` |
+| Confirm auto-renewal is scheduled | `systemctl list-timers \| grep -i certbot` |
+
+`certbot renew` only renews certificates that are close to expiry, so on its own it often prints "not yet due for renewal". That is normal. Add `--force-renewal` only when you need a new certificate immediately, and use `--dry-run` first to find the real problem. If you want to see the expiry date from the outside, the free [SSL checker](/tools/ssl-checker) reads the certificate your visitors get.
 
 ## How Certbot renews certificates
 
@@ -118,7 +129,7 @@ Let's Encrypt's default certificates move from 90 to 64 days on 10 February 2027
 
 Everything above runs on the server it's meant to protect. If the server's clock, timer, disk or network breaks, the safety net breaks with it. An outside check reads the certificate visitors actually get, so it catches failed renewals, missed reloads and a CDN serving an old certificate.
 
-- One-off: the free [SSL checker](/tools/ssl-checker) shows the issuer, expiry and days left.
-- Ongoing: [SSL certificate monitoring](/ssl-certificate-monitoring) checks every site daily and emails you at 30, 7 and 1 days before expiry. Certbot renews a 90-day certificate when about 30 days are left, so if one ever shows fewer than about 25 days, automatic renewal has failed. Act then, rather than waiting for the 7-day email.
+- One-off: use the free [SSL checker](/tools/ssl-checker) to check the SSL certificate and see the issuer, expiry and days left.
+- Ongoing: [SSL certificate monitoring](/ssl-certificate-monitoring) checks every site daily and emails you at 30, 7 and 1 days before expiry. Certbot renews a 90-day certificate when about 30 days are left, so if one ever shows fewer than about 25 days, automatic renewal has failed. Act then, rather than waiting for the 7-day email. See the [monitoring features](/features) and [pricing](/pricing) (30-day free trial) if you look after more than a couple of sites.
 
 If a certificate has already expired, follow [SSL certificate expired: how to fix it fast](/blog/ssl-certificate-expired).

@@ -8,7 +8,7 @@ export const metadata = pageMeta({
   path: "/features",
   title: "Website Monitoring Features – Uptime, SSL, Alerts & Status",
   description:
-    "Website monitoring for uptime, SSL and domain expiry, plus email and Slack alerts, public status pages, a weekly report, an expiry calendar and uptime badges. From $5/month, 30-day free trial.",
+    "Website monitoring for uptime, SSL and domain expiry, with email and Slack alerts, status pages, weekly reports and badges. $5/month, 30-day free trial.",
   og: "features",
 });
 export const dynamic = "force-static";

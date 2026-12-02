@@ -6,7 +6,7 @@ export const alertsFeature = {
   path: "/website-alerts",
   title: "Website Alerts – Email, Slack, Discord & Telegram",
   description:
-    "Get an email when a site goes down or an SSL certificate or domain is near expiry, and send the same alerts to Slack, Discord, Telegram or a signed webhook. From $5/month, 30-day free trial.",
+    "Get an email when a site goes down or a certificate or domain nears expiry, plus Slack, Discord, Telegram or webhook alerts. 30-day free trial from $5/mo.",
   eyebrow: "Website alerts",
   h1: "Hear about a down site, or a lapsed cert, where you already work",
   intro:

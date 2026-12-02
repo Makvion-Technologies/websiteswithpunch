@@ -1,6 +1,8 @@
 /** Public site facts shared by metadata, robots, sitemap, manifest and JSON-LD. */
 export const SITE_URL = "https://www.websiteswithpunch.com";
 export const SITE_NAME = "Websites With Punch";
+/** Root title template for pages that give a plain string title: adds 21 characters, so keep those titles short. */
+export const TITLE_TEMPLATE = `%s · ${SITE_NAME}`;
 /** Common ways people type the brand; used as schema.org alternateName. */
 export const SITE_ALT_NAMES = ["WebsitesWithPunch", "websiteswithpunch.com", "Websites Punch", "Website Punch", "Web Sites With Punch", "WWP"];
 export const TAGLINE = "Spot website problems before your customers do.";
