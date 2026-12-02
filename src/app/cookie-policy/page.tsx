@@ -3,7 +3,7 @@ import { A, H2, LegalContact, LegalPage, P, UL } from "@/components/legal/LegalP
 
 const title = "Cookie Policy";
 const description =
-  "How Websites With Punch uses essential session cookies, Microsoft Clarity, and cookieless Vercel analytics. No advertising or third-party marketing cookies.";
+  "How Websites With Punch uses essential session cookies, Microsoft Clarity and cookieless Vercel analytics. No advertising or marketing cookies.";
 
 export const metadata: Metadata = {
   title,

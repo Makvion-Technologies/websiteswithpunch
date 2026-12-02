@@ -3,20 +3,28 @@ import body from "./certbot-auto-renewal.md";
 
 export const post: BlogPost = {
   slug: "certbot-auto-renewal",
-  title: "Let's Encrypt Certbot Auto-Renewal: Setup and Fixes",
-  h1: "Let's Encrypt auto-renewal with Certbot: check it, test it, fix it",
+  title: "Certbot Renew & Auto-Renewal: Force Renew Guide",
+  h1: "Certbot renew and auto-renewal: force renew, dry run and fixes",
   description:
-    "Make sure Certbot really renews your Let's Encrypt certificates: check the timer, run a dry run, reload with deploy hooks and fix the usual failures.",
+    "How to run certbot renew, force renew a certificate, verify the systemd timer or cron job, and fix failed Let's Encrypt renewals with a dry run.",
   category: "ssl",
-  query: "certbot auto renew",
+  query: "certbot renew / certbot force renew / certbot auto renew",
   published: "2026-11-11",
   updated: "2026-11-11",
   body,
   related: ["ssl-certificate-expired", "ssl-certificate-validity-47-days", "dns-propagation-explained"],
   faqs: [
     {
+      q: "What does certbot renew do?",
+      a: "It checks every certificate in /etc/letsencrypt/renewal/ and renews only the ones that are close to expiry. Run it with --dry-run to test the process without changing anything.",
+    },
+    {
+      q: "How do I force renew a certificate with Certbot?",
+      a: "Run sudo certbot renew --cert-name example.com --force-renewal. It ignores the due-date check, so use it sparingly: each forced renewal counts towards Let's Encrypt's rate limits.",
+    },
+    {
       q: "Does Certbot renew certificates automatically?",
-      a: "Yes, if a systemd timer or cron job runs certbot renew. Most installs add a timer that runs twice a day; check with systemctl list-timers.",
+      a: "Yes, if a systemd timer or cron job runs certbot renew. Most installs add a timer that runs twice a day; check with systemctl list-timers | grep -i certbot, or look for a certbot entry in /etc/cron*.",
     },
     {
       q: "How do I test Certbot renewal?",

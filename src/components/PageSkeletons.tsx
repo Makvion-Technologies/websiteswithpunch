@@ -111,9 +111,9 @@ export function ContactSkeleton() {
           <p className="label-caps">
             <Sk>Contact</Sk>
           </p>
-          <h1 className="mt-4 font-display text-3xl font-medium tracking-tight sm:text-4xl">
+          <div className="mt-4 font-display text-3xl font-medium tracking-tight sm:text-4xl">
             <Sk>Get in touch</Sk>
-          </h1>
+          </div>
           <p className="mt-4 max-w-md leading-relaxed">
             <Sk>
               Questions about monitoring, your plan or a custom site limit? Send us a message and a
@@ -159,16 +159,16 @@ export function ContactSkeleton() {
 }
 
 /** Terms and privacy: title, date line, then headings and paragraphs. */
-export function DocSkeleton() {
+export function DocSkeleton({ title = "Terms of Service" }: { title?: string }) {
   const para =
     "Websites With Punch provides website monitoring, including uptime checks, SSL expiry lookups and best-effort domain expiry lookups for the sites you add.";
   return (
     <div className="relative mx-auto w-full max-w-6xl px-4 py-16 sm:px-6" role="status" aria-busy="true">
       <div className="max-w-[720px]">
       <SkStatus />
-      <h1 className="font-display text-3xl font-medium">
-        <Sk>Terms of Service</Sk>
-      </h1>
+      <div className="font-display text-3xl font-medium">
+        <Sk>{title}</Sk>
+      </div>
       <p className="mt-2 text-sm">
         <Sk>Last updated: October 4, 2026</Sk>
       </p>

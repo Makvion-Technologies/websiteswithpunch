@@ -4,7 +4,7 @@ import { HEARTBEATS } from "@/lib/heartbeats/config";
 
 /** Every public tool and feature page, used for related links, the tools index, nav and sitemap. */
 export const TOOL_LINKS: RelatedLink[] = [
-  { href: "/tools/ssl-checker", title: "SSL checker", body: "Issuer, expiry date, days left and browser trust for any domain's certificate." },
+  { href: "/tools/ssl-checker", title: "SSL checker", body: "Check an SSL certificate: issuer, expiry date, days left and browser trust for any domain." },
   { href: "/tools/domain-expiry-checker", title: "Domain expiry checker", body: "Registrar, expiry date and days left, read live from the registry over RDAP." },
   { href: "/tools/website-down-checker", title: "Website down checker", body: "Is it down for everyone or just you? Status code, response time and redirects." },
 ];

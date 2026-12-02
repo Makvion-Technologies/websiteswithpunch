@@ -79,4 +79,4 @@ Keep it to one page. If you need to explain uptime figures, [what 99.9% uptime r
 
 ## Start with the three things that take sites down
 
-If this list feels like a lot, start with the three that cause the most complete, most embarrassing outages: **uptime, SSL expiry and domain expiry**. They're cheap to automate and expensive to miss. The free plan watches one site, and [Pro and Business](/pricing) cover a whole client list. You can also try the [domain expiry checker](/tools/domain-expiry-checker) and the [SSL checker](/tools/ssl-checker) on any client domain without signing up.
+If this list feels like a lot, start with the three that cause the most complete, most embarrassing outages: **uptime, SSL expiry and domain expiry**. They're cheap to automate and expensive to miss. [Starter, Pro and Business](/pricing) scale from 10 sites to a whole client list, and Starter begins with a 30-day free trial. You can also try the [domain expiry checker](/tools/domain-expiry-checker) and the [SSL checker](/tools/ssl-checker) on any client domain without signing up.

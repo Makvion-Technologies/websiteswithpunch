@@ -3,10 +3,10 @@ import body from "./why-is-my-website-down.md";
 
 export const post: BlogPost = {
   slug: "why-is-my-website-down",
-  title: "Why Is My Website Down? 10 Common Causes and Fixes",
+  title: "Why Is My Website Down? 10 Causes and How to Fix Each",
   h1: "Why is my website down? 10 common causes and how to fix each",
   description:
-    "A layer-by-layer way to find out why a website is down: DNS, expired domains and SSL certificates, server errors, firewalls and redirect loops, with fixes.",
+    "Why is your website down? Diagnose it layer by layer: DNS, expired domain or SSL certificate, server errors, firewalls and redirect loops, with fixes.",
   category: "fixes",
   query: "why is my website down",
   published: "2026-11-11",

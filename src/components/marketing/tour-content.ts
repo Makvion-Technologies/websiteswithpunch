@@ -5,7 +5,8 @@ export const TOUR = {
     "Add a site, see the first uptime, SSL and domain expiry check, then the dashboard, rechecks, analytics and plans.",
   seconds: 54,
   isoDuration: "PT54S",
-  uploadDate: "2026-10-04",
+  /** ISO 8601 with a timezone offset (Google rejects a bare date for VideoObject.uploadDate). */
+  uploadDate: "2026-10-04T00:00:00+05:30",
   mp4: "/video/website-health-launch.mp4",
   mp4Small: "/video/website-health-launch-720.mp4",
   webm: "/video/website-health-launch.webm",

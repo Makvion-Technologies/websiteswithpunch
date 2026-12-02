@@ -4,7 +4,7 @@ export const uptimeBadgesFeature = {
   path: "/uptime-badges",
   title: "Uptime Badges – Embed Status on Your Site or README",
   description:
-    "Embed a 30-day uptime badge or a current status badge on your site or README. SVG images, with Markdown and HTML snippets, refreshed every 5 minutes. On every plan. From $5/month, 30-day free trial.",
+    "Embed a 30-day uptime badge or a live status badge on your site or README, with Markdown and HTML snippets. On every plan. $5/month, 30-day free trial.",
   eyebrow: "Uptime badges",
   h1: "Show uptime on your site, with a live badge",
   intro:

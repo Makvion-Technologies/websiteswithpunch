@@ -4,7 +4,7 @@ export const expiryCalendarFeature = {
   path: "/expiry-calendar",
   title: "SSL & Domain Expiry Calendar – Agenda and ICS Feed",
   description:
-    "See every SSL certificate and domain renewal on one calendar, and subscribe to a private .ics feed in Google Calendar, Outlook or Apple Calendar. On every plan. From $5/month, 30-day free trial.",
+    "See every SSL certificate and domain renewal on one calendar, with a private .ics feed for Google, Outlook or Apple Calendar. On every plan. Free trial.",
   eyebrow: "Expiry calendar",
   h1: "Every renewal date, on one calendar you can subscribe to",
   intro:

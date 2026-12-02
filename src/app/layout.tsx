@@ -16,6 +16,7 @@ import {
   SITE_URL,
   THEME_DARK,
   THEME_LIGHT,
+  TITLE_TEMPLATE,
 } from "@/lib/site-config";
 
 /** Default share card (X, LinkedIn, Slack…). Absolute URL so every crawler resolves it. */
@@ -47,7 +48,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: `${SITE_NAME}: Uptime, SSL & Domain Expiry Monitoring`,
-    template: `%s · ${SITE_NAME}`,
+    template: TITLE_TEMPLATE,
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,

@@ -5,7 +5,7 @@ export const statusPagesFeature = {
   path: "/status-pages",
   title: "Public Status Pages for the Sites You Watch",
   description:
-    "Publish a public status page at websiteswithpunch.com/status/your-name, with current status and 90 days of daily uptime. Starter includes 1 page, Pro 5, Business 20. From $5/month, 30-day free trial.",
+    "Publish a public status page with live status and 90 days of daily uptime for your clients. Starter has 1 page, Pro 5, Business 20. 30-day free trial.",
   eyebrow: "Status pages",
   h1: "A public status page for your clients, on a separate URL",
   intro:

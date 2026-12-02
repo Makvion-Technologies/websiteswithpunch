@@ -19,8 +19,8 @@ import { byCadence } from "@/lib/monitor/config";
 
 const title = "Website Uptime Monitoring – SSL & Domain Expiry";
 const description = byCadence(
-  "Uptime checked every minute, plus SSL and domain expiry, alerts and a public status page, on one dashboard. From $5/month for 10 sites, with a 30-day free trial on Starter.",
-  "Monitor website uptime, SSL certificates and domain expiry on one dashboard, with email alerts and a public status page. From $5/month for 10 sites, with a 30-day free trial.",
+  "Uptime checked every minute, plus SSL and domain expiry, alerts and a status page, on one dashboard. From $5/month, with a 30-day free trial on Starter.",
+  "Monitor website uptime, SSL certificates and domain expiry on one dashboard, with email alerts and a status page. From $5/month, 30-day free trial.",
 );
 
 export const metadata: Metadata = {

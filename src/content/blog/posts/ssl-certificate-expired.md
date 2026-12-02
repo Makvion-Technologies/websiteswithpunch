@@ -2,6 +2,8 @@ An expired SSL certificate is one of the most visible outages a site can have. N
 
 This guide covers confirming the problem, fixing it on the common setups, why a renewed certificate sometimes *still* shows as expired, and how to stop it happening again.
 
+> **Check it first:** paste your domain into the free [SSL checker](/tools/ssl-checker) to see the expiry date, issuer and days left. To get an email 30, 7 and 1 days before the next expiry, use [SSL certificate monitoring](/ssl-certificate-monitoring).
+
 ## What visitors see
 
 Every major browser blocks the page and shows a warning:
@@ -18,7 +20,7 @@ If the site sends an HSTS header (`Strict-Transport-Security`), browsers won't o
 
 The same warning appears when the *visitor's* clock is wrong. A laptop whose date has reset to years ago sees every certificate as "not yet valid" or "expired". Check from somewhere neutral before you change anything:
 
-- Run the free [SSL checker](/tools/ssl-checker). It shows the issuer, expiry date, days left, the hostnames covered and whether browsers trust the chain.
+- Run the free [SSL checker](/tools/ssl-checker) to check the SSL certificate. It shows the issuer, expiry date, days left, the hostnames covered and whether browsers trust the chain.
 - Or check from a terminal:
 
 ```bash
@@ -104,7 +106,7 @@ Automatic renewal is great until something changes underneath it. The most commo
 
 1. **Automate renewal, and the reload after it.** With Certbot, a deploy hook reloads the web server only after a successful renewal.
 2. **Test the automation.** `sudo certbot renew --dry-run` runs the whole process against the staging environment without replacing anything.
-3. **Monitor the certificate from outside.** A check that reads the certificate your visitors actually receive catches every cause above, including the ones where renewal "succeeded". [SSL certificate monitoring](/ssl-certificate-monitoring) reads the live certificate daily and emails you at 30, 7 and 1 days before expiry.
+3. **Monitor the certificate from outside.** A check that reads the certificate your visitors actually receive catches every cause above, including the ones where renewal "succeeded". [SSL certificate monitoring](/ssl-certificate-monitoring) reads the live certificate daily and emails you at 30, 7 and 1 days before expiry. It's on every plan from $5/month with a 30-day free trial; see [pricing](/pricing) or the other [features](/features).
 4. **Keep an inventory.** List every hostname with its own certificate (mail servers, admin panels, staging) so none is forgotten.
 
 > **Tip:** Certificate lifetimes are getting shorter every year until 2029. A manual process that copes with one renewal a year won't cope with eight. Automating now saves an outage later.

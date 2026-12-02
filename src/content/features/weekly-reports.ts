@@ -4,7 +4,7 @@ export const weeklyReportsFeature = {
   path: "/weekly-reports",
   title: "Weekly Uptime Report – Email Summary for Every Site",
   description:
-    "An opt-in weekly email with each site's uptime, incidents, average response time and SSL or domain renewals due in 30 days. On every plan. Preview it first. From $5/month, 30-day free trial.",
+    "A weekly email with each site's uptime, incidents, response time and SSL or domain renewals due in 30 days. On every plan. 30-day free trial from $5/month.",
   eyebrow: "Weekly reports",
   h1: "A weekly email with the week's uptime, in one place",
   intro:

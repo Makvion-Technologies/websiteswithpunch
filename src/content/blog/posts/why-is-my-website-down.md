@@ -2,11 +2,13 @@ When a site stops loading, it's tempting to restart everything and hope. It's fa
 
 This guide goes through the ten most common causes, how to recognise each one, and what to do about it.
 
+> **Need an answer right now?** Run the free [website down checker](/tools/website-down-checker) to see whether your site is down for everyone or just you. Come back here to find out why and how to fix it.
+
 ## Step 1: Is it down for everyone, or just you?
 
 Rule out your own connection first. A broken Wi-Fi, a VPN, a corporate firewall or a stale DNS cache on your laptop all look like an outage from where you sit.
 
-- Run the free [website down checker](/tools/website-down-checker). It requests the site from the Websites With Punch server and shows the status code, response time and final URL.
+- Run the live check on the [website down checker](/tools/website-down-checker). It requests the site from the Websites With Punch server and shows the status code, response time and final URL.
 - Try mobile data instead of your usual network.
 - If it loads elsewhere but not for you, flush your DNS cache and try again. The commands are in [DNS propagation explained](/blog/dns-propagation-explained).
 
@@ -63,7 +65,7 @@ On Windows, `nslookup example.com` and `curl.exe -I https://example.com` cover t
 
 **Symptoms:** a full-page browser warning. With HSTS enabled, visitors can't click past it at all.
 
-**Fix:** renew and reload the web server. Then find out why automatic renewal failed, or it will happen again. The step-by-step fix is in [SSL certificate expired: how to fix it fast](/blog/ssl-certificate-expired).
+**Fix:** confirm it with the [SSL checker](/tools/ssl-checker), renew and reload the web server. Then find out why automatic renewal failed, or it will happen again. The step-by-step fix is in [SSL certificate expired: how to fix it fast](/blog/ssl-certificate-expired).
 
 ### 4. The server or web server process is down
 
@@ -132,7 +134,7 @@ To pin it down, ask an affected visitor for their exact URL, a screenshot of the
 When the site is back, write down what failed and when. Then close the gap that let it happen.
 
 - **Expiry dates** for the domain and certificate belong on a calendar and a monitor, not in someone's head. [SSL certificate monitoring](/ssl-certificate-monitoring) and [domain expiry monitoring](/domain-expiry-monitoring) track both for every site.
-- **Outside-in checks** tell you about an outage before a customer does. {{checks}}
+- **Outside-in checks** tell you about an outage before a customer does. {{checks}} The [monitoring features](/features) cover uptime, SSL and domain expiry together, from $5/month with a 30-day free trial ([pricing](/pricing)).
 - **Contact details** for the registrar, host and DNS provider should reach an inbox someone reads.
 
 > **Note:** If the site loads for you but a monitor says it's down, believe the monitor until you've checked. Your browser may be serving a cached copy, or your network may resolve DNS differently from the rest of the world.

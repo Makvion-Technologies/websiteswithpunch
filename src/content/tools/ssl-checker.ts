@@ -2,14 +2,14 @@ import type { ArticleSection, Faq } from "@/components/seo/types";
 
 export const sslChecker = {
   path: "/tools/ssl-checker",
-  title: "SSL Checker – Check a Certificate's Expiry Date Free",
+  title: "Free SSL Checker – Check SSL Certificate Expiry & Chain",
   description:
-    "Check any site's SSL certificate: issuer, expiry date, days left, the hostnames it covers and whether browsers trust it. Free, instant, no signup.",
+    "Free SSL checker: check any SSL certificate's expiry date, issuer, days left, covered hostnames and browser trust. Instant, no signup needed.",
   /** One line above the checker; the full intro is shown further down the page. */
-  tagline: "See when a site's SSL certificate expires and who issued it.",
-  h1: "SSL certificate checker",
+  tagline: "Check an SSL certificate: see when it expires and who issued it.",
+  h1: "SSL checker: check any SSL certificate",
   intro:
-    "Enter a domain to read the SSL/TLS certificate it serves on port 443: the issuer, the expiry date, how many days are left, the hostnames it covers and whether browsers will trust it. Free, no signup.",
+    "Use this free SSL checker to check a website's SSL certificate. Enter a domain to read the certificate it serves on port 443: the issuer, the expiry date, days left, the hostnames it covers and whether browsers trust it. No signup.",
   sections: [
     {
       h: "What this SSL checker does",

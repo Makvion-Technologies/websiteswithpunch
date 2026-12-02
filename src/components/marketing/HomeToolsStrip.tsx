@@ -3,7 +3,7 @@ import { byCadence } from "@/lib/monitor/config";
 
 const ITEMS = [
   { href: "/tools/website-down-checker", title: "Website down checker", body: "Check if a site is down for everyone or just you." },
-  { href: "/tools/ssl-checker", title: "SSL checker", body: "Certificate expiry, issuer and browser trust." },
+  { href: "/tools/ssl-checker", title: "SSL checker", body: "Check SSL certificate expiry, issuer and trust." },
   { href: "/tools/domain-expiry-checker", title: "Domain expiry check", body: "Look up a domain’s expiration date over RDAP." },
   { href: "/is-down", title: "Is a site down?", body: "Live pages for Instagram, Gmail, IRCTC and 150+ more." },
 ];
