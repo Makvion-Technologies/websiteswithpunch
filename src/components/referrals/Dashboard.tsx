@@ -36,39 +36,36 @@ export async function ReferralDashboard({ userId }: { userId: string }) {
   const method = s.method === "paypal" || s.method === "upi" ? s.method : null;
 
   return (
-    // Same page frame as /profile and /plan.
-    <div className="mx-auto flex w-full max-w-6xl flex-1 items-center [align-items:safe_center] px-4 py-10 sm:px-6">
-      <div className="w-full">
-        <h1 className="font-display text-2xl font-medium text-ink sm:text-3xl">
-          Referrals
-        </h1>
-        <div className="mt-6 space-y-4">
-          <ReferralHero link={`${SITE_URL}/r/${s.code}`} />
-          <Earnings
-            balances={b}
-            hasMethod={Boolean(method && s.address)}
-            hasOpenRequest={s.hasOpenRequest}
-          />
-          <HowItWorks />
-          <PayoutForm method={method} address={s.address} />
-          <History
-            rows={rows}
-            payouts={payouts}
-            clicks={s.clicks}
-            signups={s.signups}
-            paying={s.paying}
-          />
-          <p className="text-xs text-muted">
-            Minimum payout {fmtUsd(REFERRAL.minPayoutCents)} ·{" "}
-            USD subscriptions only ·{" "}
-            <Link
-              href="/terms#referrals"
-              className="underline underline-offset-2 hover:text-accent"
-            >
-              Terms
-            </Link>
-          </p>
-        </div>
+    <div>
+      <h1 className="font-display text-2xl font-medium text-ink sm:text-3xl">
+        Referrals
+      </h1>
+      <div className="mt-6 space-y-4">
+        <ReferralHero link={`${SITE_URL}/r/${s.code}`} />
+        <Earnings
+          balances={b}
+          hasMethod={Boolean(method && s.address)}
+          hasOpenRequest={s.hasOpenRequest}
+        />
+        <HowItWorks />
+        <PayoutForm method={method} address={s.address} />
+        <History
+          rows={rows}
+          payouts={payouts}
+          clicks={s.clicks}
+          signups={s.signups}
+          paying={s.paying}
+        />
+        <p className="text-xs text-muted">
+          Minimum payout {fmtUsd(REFERRAL.minPayoutCents)} ·{" "}
+          USD subscriptions only ·{" "}
+          <Link
+            href="/terms#referrals"
+            className="underline underline-offset-2 hover:text-accent"
+          >
+            Terms
+          </Link>
+        </p>
       </div>
     </div>
   );

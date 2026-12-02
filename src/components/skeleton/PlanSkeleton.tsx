@@ -1,6 +1,6 @@
 "use client";
 
-import { FULL_FRAME, Sk, SkBtn, SkStatus } from "./Sk";
+import { Sk, SkBtn, SkStatus } from "./Sk";
 import { useLayoutShape } from "./shape";
 
 const CARD = "border border-rule bg-surface";
@@ -12,10 +12,9 @@ export function PlanSkeleton() {
   const name = paid ? { starter: "Starter", pro: "Pro", business: "Business" }[plan] : "Free";
 
   return (
-    <div className={FULL_FRAME} role="status" aria-busy="true">
+    <div role="status" aria-busy="true">
       <SkStatus label="Loading plan…" />
-      <div className="w-full">
-        <h1 className="font-display text-2xl font-medium sm:text-3xl"><Sk>My plan</Sk></h1>
+      <h1 className="font-display text-2xl font-medium sm:text-3xl"><Sk>My plan</Sk></h1>
         <p className="mt-1 text-sm"><Sk>What you pay, what you get and every receipt, in one place.</Sk></p>
         <div className="mt-6 space-y-8">
           <div className="grid gap-4 lg:grid-cols-5 lg:items-start">
@@ -65,7 +64,6 @@ export function PlanSkeleton() {
             </div>
           </div>
         </div>
-      </div>
     </div>
   );
 }

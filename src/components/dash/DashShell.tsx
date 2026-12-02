@@ -1,9 +1,4 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { cookies, headers } from "next/headers";
-import { after } from "next/server";
-import { recordSessionStart, SESSION_COOKIE } from "@/lib/activity/record";
-import { NO_INDEX } from "@/lib/site-config";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getEffectivePlan, getUserEffectiveSiteLimit, planDisplayName } from "@/lib/plans";
@@ -13,13 +8,11 @@ import { dashNav } from "@/components/dash/nav-items";
 import { DashSidebar } from "@/components/dash/DashSidebar";
 import { DashMobileNav } from "@/components/dash/DashMobileNav";
 
-export const metadata: Metadata = { robots: NO_INDEX };
-
 /**
- * Dashboard shell: left rail on desktop, bottom tab bar on phones. It stays mounted while pages
- * change, so navigation only swaps the content area (each page has a matching skeleton).
+ * Logged-in app shell: left rail on desktop, bottom tab bar on phones. Shared by /dashboard,
+ * /profile, /plan and the signed-in /referrals view so the chrome stays mounted while pages change.
  */
-export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+export async function DashShell({ children }: { children: React.ReactNode }) {
   const session = await getSession();
   if (!session?.user) redirect("/login");
   if (session.user.verified === false) redirect("/verify-email");
@@ -31,13 +24,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
     prisma.site.count({ where: { userId: session.user.id, locked: false } }),
   ]);
   if (!user) redirect("/login");
-  // New browser session (the proxy sets the session cookie on this response): record "last
-  // active" once, after the page is sent. Later dashboard requests in the session write nothing.
-  if (!(await cookies()).has(SESSION_COOKIE)) {
-    const h = new Headers(await headers());
-    const id = session.user.id;
-    after(() => recordSessionStart(id, h, "session").catch((e) => console.warn("[activity] session record failed", e)));
-  }
   const plan = getEffectivePlan(user.plan, user.dodoStatus);
   // legacyFree: "free" is the 1-site Free plan only for accounts from before paid-only pricing;
   // newer accounts without a subscription have no plan and 0 sites.

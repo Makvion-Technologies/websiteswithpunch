@@ -1,16 +1,15 @@
-import { FULL_FRAME, Sk, SkBtn, SkInput, SkStatus } from "./Sk";
+import { Sk, SkBtn, SkInput, SkStatus } from "./Sk";
 
 const CARD = "border border-rule bg-surface";
 
 /** Mirrors /referrals: hero link, stats row, steps, payout row, history, fine print. */
 export function ReferralsSkeleton() {
   return (
-    <div className={FULL_FRAME} role="status" aria-busy="true">
+    <div role="status" aria-busy="true">
       <SkStatus label="Loading referrals…" />
-      <div className="w-full">
-        <h1 className="font-display text-2xl font-medium sm:text-3xl">
-          <Sk>Referrals</Sk>
-        </h1>
+      <h1 className="font-display text-2xl font-medium sm:text-3xl">
+        <Sk>Referrals</Sk>
+      </h1>
         <div className="mt-6 space-y-4">
           <div className={`${CARD} px-4 py-5 sm:px-6`}>
             <p className="font-display text-xl font-medium sm:text-2xl">
@@ -98,7 +97,6 @@ export function ReferralsSkeleton() {
             <Sk>Minimum payout $20.00 · USD only · Terms</Sk>
           </p>
         </div>
-      </div>
     </div>
   );
 }

@@ -61,6 +61,3 @@ export function SkInput({ children, className = "mt-1" }: { children: ReactNode;
   );
 }
 
-/** Centred full-height frame used by the plan and profile pages. */
-export const FULL_FRAME =
-  "mx-auto flex w-full max-w-6xl flex-1 items-center [align-items:safe_center] px-4 py-10 sm:px-6";
