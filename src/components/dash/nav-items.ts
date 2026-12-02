@@ -23,7 +23,15 @@ export function dashNav(heartbeats: boolean): DashNavGroup[] {
         { href: "/dashboard/reports", label: "Weekly report", icon: "report" },
       ],
     },
-    { label: "Account", items: [{ href: "/dashboard/settings", label: "Settings", icon: "settings" }] },
+    {
+      label: "Account",
+      items: [
+        { href: "/dashboard/settings", label: "Settings", icon: "settings" },
+        { href: "/profile", label: "Profile", icon: "profile", exact: true },
+        { href: "/plan", label: "My plan", icon: "plan", exact: true },
+        { href: "/referrals", label: "Referrals", icon: "referrals", exact: true },
+      ],
+    },
   ];
 }
 

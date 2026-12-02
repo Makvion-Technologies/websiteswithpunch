@@ -89,6 +89,10 @@ test("dashboard nav items are serialisable and match the right paths", async () 
   assert.deepEqual(at("/dashboard/monitors"), ["Monitors"]);
   assert.deepEqual(at("/dashboard/alerts"), ["Alerts & integrations"]);
   assert.deepEqual(at("/dashboard/alertsx"), []);
+  assert.deepEqual(at("/dashboard/settings"), ["Settings"]);
+  assert.deepEqual(at("/profile"), ["Profile"]);
+  assert.deepEqual(at("/plan"), ["My plan"]);
+  assert.deepEqual(at("/referrals"), ["Referrals"]);
 });
 
 test("pricing cards fit the subgrid row count in PricingCard", async () => {

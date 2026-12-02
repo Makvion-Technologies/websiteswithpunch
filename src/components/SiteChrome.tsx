@@ -11,9 +11,10 @@ export const APP_ROUTES = ["/dashboard", "/plan", "/profile", "/admin"];
 export const SHARED_ROUTES = ["/referrals", "/terms", "/privacy", "/refund-policy", "/cookie-policy"];
 /**
  * Pages whose content is centred between the navbar and the footer: <main> becomes a flex column
- * that fills that space, and the page's flex-1 box centres itself inside it.
+ * that fills that space. Logged-in /plan and /profile sit in the app shell, so they are not centred.
+ * Public /referrals stays here; the signed-in view is wrapped in the shell inside this column.
  */
-export const CENTRED_ROUTES = [...AUTH_ROUTES, "/plan", "/profile", "/referrals"];
+export const CENTRED_ROUTES = [...AUTH_ROUTES, "/referrals"];
 /**
  * /contact renders its own <main> and footer from its server layout (contact/layout.tsx), which
  * knows the session on the server: the right footer is there on first paint, so the centred

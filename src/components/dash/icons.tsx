@@ -9,7 +9,7 @@ function Base({ children, className = "h-[18px] w-[18px]" }: { children: ReactNo
   );
 }
 
-export type DashIconName = "overview" | "monitors" | "cron" | "calendar" | "status" | "alerts" | "report" | "settings" | "more";
+export type DashIconName = "overview" | "monitors" | "cron" | "calendar" | "status" | "alerts" | "report" | "settings" | "profile" | "plan" | "referrals" | "more";
 
 const PATHS: Record<DashIconName, ReactNode> = {
   overview: <path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z" />,
@@ -33,6 +33,26 @@ const PATHS: Record<DashIconName, ReactNode> = {
     <>
       <circle cx="12" cy="12" r="3" />
       <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" />
+    </>
+  ),
+  profile: (
+    <>
+      <circle cx="12" cy="8" r="3.5" />
+      <path d="M5 19c0-3.3 3.1-6 7-6s7 2.7 7 6" />
+    </>
+  ),
+  plan: (
+    <>
+      <path d="M4 7h16v12H4z" />
+      <path d="M4 11h16M8 15h4" />
+    </>
+  ),
+  referrals: (
+    <>
+      <circle cx="9" cy="8" r="3" />
+      <path d="M3 19c0-2.8 2.7-5 6-5" />
+      <circle cx="17" cy="9" r="2.5" />
+      <path d="M14 19c0-2.2 1.8-4 4-4 1 0 1.9.3 2.6.8" />
     </>
   ),
   more: <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth={3} />,

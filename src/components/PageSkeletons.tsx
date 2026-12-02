@@ -2,7 +2,7 @@
  * Route loading skeletons (loading.tsx). Each mirrors its real page's markup with grey bars sized
  * by invisible stand-in text (see skeleton/Sk.tsx), so the swap to real content doesn't shift.
  */
-import { FULL_FRAME, Sk, SkBtn, SkInput, SkStatus } from "./skeleton/Sk";
+import { Sk, SkBtn, SkInput, SkStatus } from "./skeleton/Sk";
 import { alertsSentWhen } from "@/lib/monitor/config";
 
 export { DashLoading as DashboardSkeleton } from "./skeleton/DashLoading";
@@ -13,16 +13,19 @@ const LABEL = "mt-3 block text-sm";
 
 export function ProfileSkeleton() {
   return (
-    <div className={FULL_FRAME} role="status" aria-busy="true">
+    <div className="space-y-6" role="status" aria-busy="true">
       <SkStatus label="Loading profile…" />
-      <div className="w-full">
-        <h1 className="font-display text-2xl font-medium">
-          <Sk>Profile</Sk>
-        </h1>
-        <p className="mt-1 text-sm">
-          <Sk>Your account details and email alerts.</Sk>
-        </p>
-        <div className="mt-6 grid max-w-4xl gap-6 md:grid-cols-2">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="font-display text-2xl font-medium">
+            <Sk>Profile</Sk>
+          </h1>
+          <p className="mt-1 max-w-2xl text-sm">
+            <Sk>Your account details and email alerts.</Sk>
+          </p>
+        </div>
+      </div>
+      <div className="grid max-w-4xl gap-6 md:grid-cols-2">
         <div className="h-full min-w-0 space-y-4 rounded-none border border-rule bg-surface p-6">
           <div>
             <p className="block text-sm font-medium">
@@ -70,7 +73,6 @@ export function ProfileSkeleton() {
               <span className="sk mt-0.5 block h-6 w-11 shrink-0" />
             </div>
           ))}
-        </div>
         </div>
       </div>
     </div>

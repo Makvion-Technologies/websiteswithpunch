@@ -49,7 +49,7 @@ export function DashSidebar({ groups, plan }: { groups: DashNavGroup[]; plan: Pl
         <div className="mt-2 h-1 bg-ink/10" aria-hidden>
           <div className="h-1 bg-accent" style={{ width: `${pct}%` }} />
         </div>
-        <Link href="/plan" className="mt-2.5 inline-block text-xs font-medium text-accent hover:underline">
+        <Link href="/plan" aria-current={path === "/plan" || path.startsWith("/plan/") ? "page" : undefined} className="mt-2.5 inline-block text-xs font-medium text-accent hover:underline">
           {plan.noPlan ? "Choose a plan →" : plan.upgrade ? "Upgrade plan →" : "Manage plan →"}
         </Link>
       </div>

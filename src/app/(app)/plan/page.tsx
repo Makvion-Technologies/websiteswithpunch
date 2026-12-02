@@ -41,10 +41,8 @@ export default async function PlanPage() {
     createdAt: s.createdAt.toISOString(),
   }));
 
-  // Centred between the navbar and the footer (SiteChrome makes <main> a flex column filling that
-  // space); starts at the top and scrolls when taller (safe alignment, the box grows with it).
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 items-center [align-items:safe_center] px-4 py-10 sm:px-6">
+    <div>
       <SessionPlanSync plan={plan} />
       <RememberLayout
         plan={plan}
@@ -53,27 +51,25 @@ export default async function PlanPage() {
         limit={limit}
         billing={Boolean(user.dodoCustomerId)}
       />
-      <div className="w-full">
-        <h1 className="font-display text-2xl font-medium text-ink sm:text-3xl">My plan</h1>
-        <p className="mt-1 text-sm text-muted">What you pay, what you get and every receipt, in one place.</p>
-        <div className="mt-6">
-          <PlanPageClient
-            plan={plan}
-            sitePackCount={packCount}
-            siteCount={activeSites.length}
-            siteLimit={limit}
-            atLimit={atLimit}
-            remaining={remaining}
-            keepOptions={keepOptions}
-            cancelAtPeriodEnd={user.cancelAtPeriodEnd}
-            pendingPlan={user.pendingPlan}
-            pendingPlanAt={user.pendingPlanAt?.toISOString() ?? null}
-            lockedCount={lockedSites.length}
-            hasBilling={Boolean(user.dodoCustomerId)}
-            legacyFree={user.legacyFree}
-            trialUsed={Boolean(user.trialUsedAt)}
-          />
-        </div>
+      <h1 className="font-display text-2xl font-medium text-ink sm:text-3xl">My plan</h1>
+      <p className="mt-1 text-sm text-muted">What you pay, what you get and every receipt, in one place.</p>
+      <div className="mt-6">
+        <PlanPageClient
+          plan={plan}
+          sitePackCount={packCount}
+          siteCount={activeSites.length}
+          siteLimit={limit}
+          atLimit={atLimit}
+          remaining={remaining}
+          keepOptions={keepOptions}
+          cancelAtPeriodEnd={user.cancelAtPeriodEnd}
+          pendingPlan={user.pendingPlan}
+          pendingPlanAt={user.pendingPlanAt?.toISOString() ?? null}
+          lockedCount={lockedSites.length}
+          hasBilling={Boolean(user.dodoCustomerId)}
+          legacyFree={user.legacyFree}
+          trialUsed={Boolean(user.trialUsedAt)}
+        />
       </div>
     </div>
   );
