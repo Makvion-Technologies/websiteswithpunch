@@ -39,6 +39,13 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  experimental: {
+    // Signed-in pages are dynamic (read per user), and Next's default is to refetch them on every
+    // click. Keep a visited page's payload for 30s in the browser, so hopping between sidebar tabs
+    // (and Back) is instant. Every mutation calls router.refresh(), which drops this cache, and
+    // the sign-out is a full page load, so nothing stays stale after a change.
+    staleTimes: { dynamic: 30, static: 180 },
+  },
   // Blog posts are plain markdown files in src/content/blog/posts, imported as strings at build time
   // (Turbopack's "raw" module type, the same as webpack's asset/source).
   turbopack: {

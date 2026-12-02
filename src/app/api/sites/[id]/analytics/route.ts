@@ -29,6 +29,11 @@ export async function GET(req: Request, props: { params: Promise<{ id: string }>
 
   const site = await prisma.site.findFirst({
     where: { id: params.id, userId: session.user.id },
+    // Only what the response uses (skips the large sslInfo / domainInfo JSON columns).
+    select: {
+      id: true, name: true, url: true, status: true, locked: true, createdAt: true, lastCheckedAt: true, lastStatusCode: true, lastLatencyMs: true,
+      sslDaysLeft: true, sslExpiresAt: true, domainDaysLeft: true, domainExpiresAt: true,
+    },
   });
   if (!site) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
