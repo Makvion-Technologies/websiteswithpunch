@@ -4,13 +4,30 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { searchSites, type SearchHit } from "@/content/is-down/search";
+import { checkHostFromQuery, offerCheckHost } from "@/content/is-down/typed-domain";
+import { useUrlLib } from "@/lib/url-lazy";
+
+type SiteOption = { kind: "site"; id: string } & SearchHit;
+type CheckOption = { kind: "check"; id: string; host: string };
+type Option = SiteOption | CheckOption;
+
+function hrefFor(option: Option): string {
+  if (option.kind === "site") return `/is-down/${option.host}`;
+  return `/tools/website-down-checker?q=${encodeURIComponent(option.host)}`;
+}
 
 /**
  * Client-only type-ahead on the /is-down hub. The category lists below stay
  * server-rendered and are not filtered, so first paint and hydration stay in sync.
+ *
+ * Listed matches go to /is-down/<host>. A typed domain that is not already in
+ * the list offers "Check <host>", which opens the website down checker with ?q=
+ * so the input is filled and the check runs — no retyping, and no thin
+ * indexable /is-down pages for arbitrary domains.
  */
 export function IsDownSearch() {
   const router = useRouter();
+  const urlLib = useUrlLib();
   const uid = useId();
   const inputId = `${uid}-q`;
   const listId = `${uid}-list`;
@@ -20,10 +37,18 @@ export function IsDownSearch() {
   const [active, setActive] = useState(0);
   const hits = searchSites(query);
   const q = query.trim();
+  const checkHost = offerCheckHost(checkHostFromQuery(query, urlLib?.normalizeSiteUrl), hits);
+  const options: Option[] = [
+    ...hits.map((hit, i) => ({ kind: "site" as const, id: `${listId}-${i}`, ...hit })),
+    ...(checkHost
+      ? [{ kind: "check" as const, id: `${listId}-check`, host: checkHost }]
+      : []),
+  ];
   const show = open && q.length > 0;
+  const current = options.length ? options[Math.min(active, options.length - 1)] : undefined;
 
-  function go(host: string) {
-    router.push(`/is-down/${host}`);
+  function go(option: Option) {
+    router.push(hrefFor(option));
   }
 
   function onChange(value: string) {
@@ -33,20 +58,21 @@ export function IsDownSearch() {
   }
 
   function onKey(e: KeyboardEvent<HTMLInputElement>) {
+    const n = options.length;
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setOpen(true);
-      if (hits.length) setActive((i) => (i + 1) % hits.length);
+      if (n) setActive((i) => (i + 1) % n);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setOpen(true);
-      if (hits.length) setActive((i) => (i - 1 + hits.length) % hits.length);
-    } else if (e.key === "Home" && show && hits.length) {
+      if (n) setActive((i) => (i - 1 + n) % n);
+    } else if (e.key === "Home" && show && n) {
       e.preventDefault();
       setActive(0);
-    } else if (e.key === "End" && show && hits.length) {
+    } else if (e.key === "End" && show && n) {
       e.preventDefault();
-      setActive(hits.length - 1);
+      setActive(n - 1);
     } else if (e.key === "Escape") {
       e.preventDefault();
       if (open) setOpen(false);
@@ -56,12 +82,11 @@ export function IsDownSearch() {
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    const hit = hits[active] ?? hits[0];
-    if (hit) go(hit.host);
+    if (current) go(current);
   }
 
   return (
-    <div ref={rootRef} className="relative mt-8">
+    <div ref={rootRef} className="relative z-30 mt-8">
       <form onSubmit={onSubmit} autoComplete="off">
         <label htmlFor={inputId} className="text-sm font-medium text-ink">
           Search sites
@@ -83,12 +108,12 @@ export function IsDownSearch() {
             aria-autocomplete="list"
             aria-expanded={show}
             aria-controls={listId}
-            aria-activedescendant={show && hits[active] ? `${listId}-${active}` : undefined}
+            aria-activedescendant={show && current ? current.id : undefined}
             autoComplete="off"
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
-            placeholder="Instagram, SBI, IRCTC…"
+            placeholder="Instagram, SBI, or example.com…"
             value={query}
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={onKey}
@@ -103,23 +128,37 @@ export function IsDownSearch() {
       <div
         id={listId}
         hidden={!show}
-        className="absolute z-20 mt-1 w-full border border-rule bg-bg shadow-lg"
+        className="absolute z-20 mt-1 max-h-[min(20rem,70vh)] w-full overflow-y-auto border border-rule bg-bg shadow-lg"
       >
-        {show && hits.length > 0 && (
+        {show && options.length > 0 && (
           <ul role="listbox" aria-label="Matching sites">
-            {hits.map((hit, i) => (
-              <li key={hit.host} role="presentation">
-                <ResultLink
-                  hit={hit}
-                  id={`${listId}-${i}`}
-                  active={i === active}
-                  onActive={() => setActive(i)}
-                />
+            {options.map((option, i) => (
+              <li
+                key={option.id}
+                role="presentation"
+                className={option.kind === "check" && hits.length > 0 ? "border-t border-rule" : undefined}
+              >
+                {option.kind === "site" ? (
+                  <ResultLink
+                    hit={option}
+                    id={option.id}
+                    active={option.id === current?.id}
+                    onActive={() => setActive(i)}
+                  />
+                ) : (
+                  <CheckLink
+                    host={option.host}
+                    id={option.id}
+                    href={hrefFor(option)}
+                    active={option.id === current?.id}
+                    onActive={() => setActive(i)}
+                  />
+                )}
               </li>
             ))}
           </ul>
         )}
-        {show && hits.length === 0 && <EmptyState query={q} />}
+        {show && options.length === 0 && <Hint />}
       </div>
     </div>
   );
@@ -154,18 +193,41 @@ function ResultLink({
   );
 }
 
-function EmptyState({ query }: { query: string }) {
-  const shown = query.length > 40 ? `${query.slice(0, 40)}…` : query;
+function CheckLink({
+  host,
+  id,
+  href,
+  active,
+  onActive,
+}: {
+  host: string;
+  id: string;
+  href: string;
+  active: boolean;
+  onActive: () => void;
+}) {
+  return (
+    <Link
+      id={id}
+      role="option"
+      aria-selected={active}
+      href={href}
+      onMouseEnter={onActive}
+      onMouseDown={(e) => e.preventDefault()}
+      className={`block px-3 py-2.5 ${active ? "bg-accent-soft" : "bg-bg hover:bg-surface"}`}
+    >
+      <span className="font-display text-sm font-medium text-ink">
+        Check <span className="break-all">{host}</span>
+      </span>
+      <span className="mt-0.5 block text-xs text-muted">Live status check on this address</span>
+    </Link>
+  );
+}
+
+function Hint() {
   return (
     <p className="px-3 py-3 text-sm leading-relaxed text-muted">
-      No sites match “{shown}”. Check any address with the{" "}
-      <Link
-        href="/tools/website-down-checker"
-        className="text-ink underline decoration-rule underline-offset-4 hover:decoration-ink"
-      >
-        website down checker
-      </Link>
-      .
+      Type a full domain like example.com
     </p>
   );
 }
