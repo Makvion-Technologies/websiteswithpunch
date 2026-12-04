@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useSession } from "next-auth/react";
+import { TrackLink } from "@/components/analytics/TrackLink";
 import { rememberPendingSite } from "@/lib/pending-site";
 import { PLANS } from "@/lib/plans";
 import { trialSignupHref } from "@/lib/signup-link";
+import { resultCta, type CtaTone } from "@/lib/tools/cta";
 import { otherChecks } from "@/lib/tools/cross-links";
 import type { ToolKind } from "./ToolResult";
 
@@ -26,21 +29,62 @@ export function CrossChecks({ kind, host }: { kind: ToolKind; host: string }) {
   );
 }
 
-/** One quiet row under a result: monitoring for this domain, with the Starter trial. */
-export function TrialBar({ host }: { host: string }) {
+const TONE: Record<CtaTone, string> = {
+  calm: "border-rule border-l-accent bg-accent-soft",
+  amber: "border-amber-300 border-l-amber-500 bg-amber-50 dark:border-amber-400/30 dark:border-l-amber-400 dark:bg-amber-400/10",
+  red: "border-red-200 border-l-danger bg-red-50 dark:border-red-400/30 dark:border-l-red-400 dark:bg-red-400/10",
+};
+
+/**
+ * The offer under a result, worded from the result itself (see lib/tools/cta.ts): calm when all is
+ * well, amber or red when it expires soon or the site is down. Signs-up carry the checked site;
+ * signed-in visitors get "Add to my dashboard" instead of a trial pitch.
+ */
+export function ResultCta({ kind, host, data }: { kind: ToolKind; host: string; data: Record<string, unknown> }) {
+  const { status } = useSession();
+  const signedIn = status === "authenticated";
+  const cta = resultCta(kind, data) ?? {
+    tone: "calm" as const,
+    title: `Get alerted if ${host} goes down or expires.`,
+    body: "We monitor uptime, SSL and domain expiry and email you when something changes.",
+  };
+  const remember = () => rememberPendingSite({ name: host, url: `https://${host}` });
   return (
-    <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border border-rule bg-accent-soft px-3 py-2.5 sm:px-4">
-      <p className="min-w-0 flex-1 text-sm text-ink">
-        <span className="break-words">Get alerted if <strong className="font-semibold">{host}</strong> goes down or expires.</span>{" "}
-        <span className="whitespace-nowrap text-xs text-muted">30-day free trial, then ${PLANS.starter.price}/mo</span>
-      </p>
-      <Link
-        href={trialSignupHref(host)}
-        onClick={() => rememberPendingSite({ name: host, url: `https://${host}` })}
-        className="inline-flex min-h-9 shrink-0 items-center justify-center bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-hover"
-      >
-        Start free trial
-      </Link>
-    </div>
+    <aside
+      aria-label="Monitor this site"
+      className={`mt-5 border border-l-[3px] px-4 py-3.5 sm:px-5 ${TONE[cta.tone]}`}
+    >
+      <p className="break-words text-sm font-semibold text-ink sm:text-base">{cta.title}</p>
+      <p className="mt-1 text-sm leading-relaxed text-muted">{cta.body}</p>
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <TrackLink
+          href={signedIn ? "/dashboard" : trialSignupHref(host)}
+          source={`tool-${kind}`}
+          onClick={remember}
+          className="inline-flex min-h-10 w-full items-center justify-center bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-hover sm:w-auto"
+        >
+          {signedIn ? "Add to my dashboard" : "Start 30-day free trial"}
+        </TrackLink>
+        <Link href="/pricing" className="inline-flex min-h-9 items-center text-sm text-muted underline-offset-4 hover:text-ink hover:underline">
+          See pricing
+        </Link>
+      </div>
+      {!signedIn && (
+        <p className="mt-2 text-xs text-muted">Card required to start, then ${PLANS.starter.price}/mo. Cancel anytime in the trial and pay nothing.</p>
+      )}
+    </aside>
+  );
+}
+
+/** /is-down visitors are mostly checking someone else's site: one quiet line, no pitch. */
+export function IsDownNudge() {
+  return (
+    <p className="mt-5 text-sm text-muted">
+      Run a website?{" "}
+      <TrackLink href="/signup?plan=starter" source="is-down" className="font-medium text-accent underline underline-offset-4 hover:no-underline">
+        Get alerted when yours goes down
+      </TrackLink>
+      .
+    </p>
   );
 }

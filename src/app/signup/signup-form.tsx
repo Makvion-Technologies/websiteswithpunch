@@ -17,6 +17,7 @@ import {
   emailError,
   newPasswordErrors,
 } from "@/components/auth/fields";
+import { track } from "@/lib/analytics/track";
 import { SignupConsent, SignupHeader, signupButtonLabel } from "./signup-header";
 
 type Errors = { name?: string; email?: string; password?: string; confirm?: string; form?: string };
@@ -25,10 +26,13 @@ export function SignupForm({
   initialChoice = { id: "starter", blocks: 0 },
   initialInterval = "month",
   canceled = false,
+  site = null,
 }: {
   initialChoice?: PlanChoice;
   initialInterval?: BillingInterval;
   canceled?: boolean;
+  /** A checked site carried from a tool (?site=): kept through verification and checkout, then added. */
+  site?: string | null;
 }) {
   const router = useRouter();
   const [name, setName] = useState("");
@@ -82,7 +86,10 @@ export function SignupForm({
       }
       // Next: the emailed code, then checkout for the chosen plan, so every paying account has a
       // confirmed address. Full load so no signed-out router-cache entry is reused.
-      window.location.replace(`/verify-email?${choiceQuery(choice, interval)}`);
+      track("signup_complete", { plan: choice.id, from_check: site ? "yes" : "no" });
+      const next = new URLSearchParams(choiceQuery(choice, interval));
+      if (site) next.set("site", site);
+      window.location.replace(`/verify-email?${next.toString()}`);
     } catch {
       setErrors({ form: "Network error. Check your connection and try again." });
       setLoading(false);

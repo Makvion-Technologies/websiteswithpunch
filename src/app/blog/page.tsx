@@ -68,6 +68,7 @@ export default function BlogPage() {
       </div>
       <div className="mt-16">
         <SoftCta
+          source="blog"
           title="Catch these problems before your visitors do"
           body="Websites With Punch tracks uptime, SSL certificate expiry and domain expiry for every site you look after, on one dashboard. From $5/month for 10 sites, with a 30-day free trial."
         />

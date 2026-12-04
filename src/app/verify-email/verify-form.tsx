@@ -6,6 +6,8 @@ import { AuthHeading, AuthNotice } from "@/components/auth/AuthShell";
 import { SubmitButton, authLink } from "@/components/auth/fields";
 import { CODE_LENGTH, CodeInput } from "@/components/auth/CodeInput";
 import type { BillingInterval } from "@/lib/billing-interval";
+import { track } from "@/lib/analytics/track";
+import { rememberPendingSite } from "@/lib/pending-site";
 import { checkoutBody, hasTrial, type PlanChoice } from "@/lib/plan-choice";
 
 const empty = () => Array<string>(CODE_LENGTH).fill("");
@@ -16,12 +18,15 @@ export function VerifyForm({
   hasCode,
   choice,
   interval,
+  site = null,
 }: {
   masked: string;
   initialCooldown: number;
   hasCode: boolean;
   choice: PlanChoice | null;
   interval: BillingInterval;
+  /** Site checked before signup (?site=): re-kept here in case storage was cleared, then added after checkout. */
+  site?: string | null;
 }) {
   const { update } = useSession();
   const [digits, setDigits] = useState(empty);
@@ -33,6 +38,10 @@ export function VerifyForm({
   const [sending, setSending] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const autoSent = useRef(false);
+
+  useEffect(() => {
+    if (site) rememberPendingSite({ name: site, url: `https://${site}` });
+  }, [site]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -50,7 +59,10 @@ export function VerifyForm({
         body: JSON.stringify(checkoutBody(choice, interval)),
       }).catch(() => null);
       const data = res ? await res.json().catch(() => ({})) : {};
-      if (data?.url) return void (window.location.href = data.url);
+      if (data?.url) {
+        track("checkout_start", { plan: choice.id });
+        return void (window.location.href = data.url);
+      }
       return void window.location.replace("/plan");
     }
     window.location.replace("/dashboard");

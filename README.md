@@ -41,6 +41,10 @@ Websites With Punch watches the sites you care about and tells you before someth
 | Hosting / cron | Vercel (app + daily cron) |
 | Analytics | Vercel Analytics, Speed Insights, Microsoft Clarity |
 
+Funnel events go to Clarity through `src/lib/analytics/track.ts` (no personal data, tags are short slugs):
+`tool_check`, `cta_click`, `signup_view`, `signup_complete`, `checkout_start`, `trial_start`, `paid_start`,
+`site_autoadd`, `pricing_view`. In Clarity: Filters → Smart events / Custom tags, or Settings → Setup → Smart events.
+
 ## Getting started
 
 ### Prerequisites

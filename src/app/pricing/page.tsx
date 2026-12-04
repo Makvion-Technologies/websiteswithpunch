@@ -4,6 +4,7 @@ import { PricingSection } from "@/components/marketing/sections-audience-pricing
 import { FaqSection } from "@/components/marketing/sections-faq-cta";
 import { PricingComparison } from "@/components/marketing/PricingComparison";
 import { faqs } from "@/components/marketing/home-content";
+import { TrackView } from "@/components/analytics/TrackView";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { CUSTOM_MAX_SITES, PLANS } from "@/lib/plans";
 import { planOffers } from "@/lib/seo/offers";
@@ -65,6 +66,7 @@ export default function PricingPage() {
   return (
     <div>
       <JsonLd data={jsonLd} />
+      <TrackView event="pricing_view" />
       <PricingSection as="h1" />
       <PricingComparison />
       <section className="border-b border-rule bg-bg">

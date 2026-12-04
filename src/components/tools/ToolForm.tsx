@@ -2,6 +2,7 @@
 
 import { startTransition, useEffect, useRef, useState, type FormEvent } from "react";
 import { ToolResult, ToolResultSkeleton, type ToolKind } from "./ToolResult";
+import { track } from "@/lib/analytics/track";
 import { isAutomatedBrowser, queryFromSearch, sharedToolGet } from "@/lib/tools/auto-check";
 
 const API: Record<ToolKind, string> = { ssl: "/api/tools/ssl", domain: "/api/tools/domain", down: "/api/tools/down" };
@@ -16,6 +17,8 @@ type Props = {
   /** Run the initial (or locked) value once after mount, e.g. /is-down/<site>. */
   autorun?: boolean;
   checkingLabel?: string;
+  /** Where the checker sits: the tool pages, or a single /is-down/<site> page. */
+  surface?: "tool" | "is-down";
 };
 
 const STATUS: Record<ToolKind, string> = {
@@ -37,6 +40,7 @@ export function ToolForm({
   locked,
   autorun,
   checkingLabel,
+  surface = "tool",
 }: Props) {
   const [value, setValue] = useState(initial ?? "");
   const [error, setError] = useState<string | null>(null);
@@ -60,6 +64,7 @@ export function ToolForm({
       else {
         // Rendering the result is not urgent: keep the page responsive to taps while it paints.
         startTransition(() => setResult(res.data));
+        track("tool_check", { tool: kind, surface });
         if (!locked) {
           const url = new URL(window.location.href);
           url.searchParams.delete("url");
@@ -143,7 +148,7 @@ export function ToolForm({
       </form>
       <div ref={area}>
         {loading && <ToolResultSkeleton label={pending} />}
-        {result && <ToolResult kind={kind} data={result} />}
+        {result && <ToolResult kind={kind} data={result} surface={surface} />}
       </div>
     </div>
   );

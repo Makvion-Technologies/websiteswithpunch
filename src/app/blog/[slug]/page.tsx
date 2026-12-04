@@ -70,7 +70,7 @@ export default async function BlogPostPage(props: Props) {
         </div>
       </article>
       <div className="mt-12">
-        <SoftCta title="Start monitoring with a free trial" body={`${CTA[p.category]} From $5/month for 10 sites, with a 30-day free trial.`} />
+        <SoftCta source="blog" title="Start monitoring with a free trial" body={`${CTA[p.category]} From $5/month for 10 sites, with a 30-day free trial.`} />
       </div>
       <section aria-labelledby="more-title" className="mt-16">
         <h2 id="more-title" className="font-display text-2xl font-medium tracking-tight text-ink">
