@@ -8,6 +8,7 @@ import { AuthShell } from "@/components/auth/AuthShell";
 import { SignupForm } from "./signup-form";
 import { PendingSiteNote } from "./PendingSiteNote";
 import { cleanSiteParam } from "@/lib/signup-link";
+import { TrackView } from "@/components/analytics/TrackView";
 
 export const metadata: Metadata = {
   title: "Start Your Free Trial",
@@ -31,11 +32,13 @@ export default async function SignupPage(
 
   return (
     <AuthShell>
+      <TrackView event="signup_view" tags={{ plan: initialChoice.id, from_check: site ? "yes" : "no" }} />
       {site ? <PendingSiteNote host={site} /> : null}
       <SignupForm
         initialChoice={initialChoice}
         initialInterval={parseInterval(searchParams.interval)}
         canceled={searchParams.canceled === "1"}
+        site={site}
       />
     </AuthShell>
   );

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { trackOnce } from "@/lib/analytics/track";
 import { getEffectiveSiteLimit, planDisplayName, type PlanId } from "@/lib/plans";
 import { RECEIPT_NOTE } from "@/lib/tax-copy";
 import { STILL_PENDING_MESSAGE, awaitBilling } from "@/components/billing/awaitBilling";
@@ -57,6 +58,13 @@ export function CheckoutReturn({
       live = false;
     };
   }, [failed, state, subscriptionId, router]);
+
+  // Back from checkout with the plan confirmed: the reliable moment to count a started trial (Starter
+  // always begins with the 30-day trial) or a paid start. Once per subscription per tab session.
+  useEffect(() => {
+    if (failed || state !== "done" || newPlan === "free") return;
+    trackOnce(`return-${subscriptionId ?? "x"}`, newPlan === "starter" ? "trial_start" : "paid_start", { plan: newPlan });
+  }, [failed, state, newPlan, subscriptionId]);
 
   if (failed) {
     return (

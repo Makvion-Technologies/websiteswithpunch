@@ -1,12 +1,12 @@
 import { DomainResultView, DownResultView, SslResultView } from "./result-views";
 import { CheckPulse } from "./CheckPulse";
-import { CrossChecks, TrialBar } from "./ResultActions";
+import { CrossChecks, IsDownNudge, ResultCta } from "./ResultActions";
 
 export type ToolKind = "ssl" | "domain" | "down";
 type Data = Record<string, unknown>;
 
-/** Result card for the public checkers: the answer, the other two checks, then one quiet trial row. */
-export function ToolResult({ kind, data }: { kind: ToolKind; data: Data }) {
+/** Result card for the public checkers: the answer, the other two checks, then a result-specific trial offer (a single quiet line on /is-down). */
+export function ToolResult({ kind, data, surface = "tool" }: { kind: ToolKind; data: Data; surface?: "tool" | "is-down" }) {
   const host = String(data.host ?? "");
   return (
     <div className="mt-6 border-t border-rule pt-6">
@@ -16,7 +16,7 @@ export function ToolResult({ kind, data }: { kind: ToolKind; data: Data }) {
       {host ? (
         <>
           <CrossChecks kind={kind} host={host} />
-          <TrialBar host={host} />
+          {surface === "is-down" ? <IsDownNudge /> : <ResultCta kind={kind} host={host} data={data} />}
         </>
       ) : null}
     </div>

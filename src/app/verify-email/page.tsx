@@ -7,6 +7,7 @@ import { isVerified, maskEmail, resendCooldown } from "@/lib/email-verify";
 import { parseInterval } from "@/lib/billing-interval";
 import { parseChoice } from "@/lib/plan-choice";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { cleanSiteParam } from "@/lib/signup-link";
 import { VerifyForm } from "./verify-form";
 
 export const metadata: Metadata = {
@@ -18,7 +19,7 @@ export const dynamic = "force-dynamic";
 
 export default async function VerifyEmailPage(
   props: {
-    searchParams: Promise<{ plan?: string; sites?: string; interval?: string }>;
+    searchParams: Promise<{ plan?: string; sites?: string; interval?: string; site?: string }>;
   }
 ) {
   const searchParams = await props.searchParams;
@@ -48,6 +49,7 @@ export default async function VerifyEmailPage(
         hasCode={active > 0}
         choice={choice}
         interval={parseInterval(searchParams.interval)}
+        site={cleanSiteParam(searchParams.site)}
       />
     </AuthShell>
   );

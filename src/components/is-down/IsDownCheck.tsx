@@ -13,6 +13,7 @@ export function IsDownCheck({ host, name }: { host: string; name: string }) {
       initial={host}
       locked
       autorun
+      surface="is-down"
       checkingLabel={`Checking ${name}…`}
     />
   );
