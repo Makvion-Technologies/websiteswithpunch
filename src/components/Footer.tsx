@@ -40,6 +40,7 @@ const columns: { title: string; links: FooterLink[] }[] = [
       { label: "Blog", href: "/blog" },
       { label: "How it works", href: "/#how-it-works" },
       { label: "Features", href: "/features" },
+      { label: "Compare tools", href: "/compare" },
       { label: "Weekly report", href: "/weekly-reports" },
       { label: "Expiry calendar", href: "/expiry-calendar" },
       { label: "Uptime badges", href: "/uptime-badges" },

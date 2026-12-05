@@ -10,7 +10,7 @@ export const post: BlogPost = {
   category: "uptime",
   query: "uptime monitoring check interval",
   published: "2026-11-11",
-  updated: "2026-11-11",
+  updated: "2026-12-05",
   body,
   related: ["uptime-percentage-explained", "cost-of-website-downtime", "why-is-my-website-down"],
   faqs: [

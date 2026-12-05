@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 import { BLOG_UPDATED, POSTS } from "@/content/blog";
+import { COMPETITORS } from "@/content/compare/competitors";
+import { CHECKED_ISO } from "@/content/compare/wwp";
 import { SITES } from "@/content/is-down";
 import { FEATURE_LINKS, TOOL_LINKS } from "@/content/links";
 import { SITE_URL } from "@/lib/site-config";
@@ -28,6 +30,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/tools", 0.8, "weekly"),
     page("/is-down", 0.8, "weekly"),
     ...SITES.map((s) => page(`/is-down/${s.host}`, 0.7, "weekly")),
+    page("/compare", 0.8, "monthly", new Date(CHECKED_ISO)),
+    ...COMPETITORS.map((c) => page(`/compare/${c.slug}`, 0.8, "monthly", new Date(CHECKED_ISO))),
     page("/blog", 0.7, "weekly", new Date(BLOG_UPDATED)),
     ...POSTS.map((p) => page(`/blog/${p.slug}`, 0.6, "monthly", new Date(p.updated))),
     page("/referrals", 0.5),

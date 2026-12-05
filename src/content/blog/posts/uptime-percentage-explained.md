@@ -93,4 +93,6 @@ The number on the dashboard improves for two reasons: outages happen less often,
 - **Plan maintenance properly.** Serve a 503 status with a `Retry-After` header during maintenance, and tell people in advance. See [website maintenance without hurting SEO](/blog/website-maintenance-without-hurting-seo).
 - **Communicate.** A clear status update doesn't change the percentage, but it changes how customers remember the outage.
 
+Comparing monitoring tools? Read how we compare with [Pingdom](/compare/pingdom-alternative) and [StatusCake](/compare/statuscake-alternative), or see [all comparisons](/compare).
+
 If you're unsure whether a site is up right now, the free [website down checker](/tools/website-down-checker) gives you the status code and response time from the Websites With Punch server in a few seconds.
