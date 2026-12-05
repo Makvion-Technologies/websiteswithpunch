@@ -21,9 +21,10 @@ const row = z.object({
 const schema = z.object({ rows: z.array(row).max(20_000) });
 
 /**
- * Hourly roll-up from the Worker: one CheckResult per site per hour (samples/failures say how
- * many checks it stands for) and the latest response time on the Site. One request an hour
- * instead of one per check keeps Neon asleep most of the time.
+ * Roll-ups from the Worker: one CheckResult per site per hour (samples/failures say how many
+ * checks it stands for) and the latest response time on the Site. The Worker buffers the hourly
+ * rows and sends them every 6 hours (older Worker builds send each hour; both work), so Neon
+ * wakes up 4 times a day for history instead of once per check.
  */
 export async function POST(req: Request) {
   if (!monitorAuthorized(req)) return unauthorized();
@@ -50,7 +51,10 @@ export async function POST(req: Request) {
       failures: r.f,
     })),
   });
-  const withMs = keep.filter((r) => r.m != null && !r.d);
+  // Several hours per site in one request: only the latest row may set the Site's last values.
+  const latest = new Map<string, (typeof keep)[number]>();
+  for (const r of keep) if (!latest.has(r.i) || latest.get(r.i)!.t < r.t) latest.set(r.i, r);
+  const withMs = [...latest.values()].filter((r) => r.m != null && !r.d);
   if (withMs.length) {
     await prisma.$executeRaw`
       UPDATE "Site" AS s SET "lastLatencyMs" = v.ms, "lastStatusCode" = v.code

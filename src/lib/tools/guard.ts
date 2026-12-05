@@ -1,10 +1,19 @@
 import { NextResponse } from "next/server";
-import { clientIp, HOUR, MINUTE, rateLimit, tooMany } from "@/lib/rate-limit";
+import { clientIp, HOUR, MINUTE, tooMany } from "@/lib/rate-limit";
+import { MemoryRateLimiter } from "@/lib/memory-rate-limit";
 import { parseToolTarget, SiteUrlError, type ToolTarget } from "./target";
 
 /** Public tools: 10 checks per minute and 100 per day per IP, shared across the three tools. */
 const PER_MINUTE = 10;
 const PER_DAY = 100;
+/** Per instance, all visitors together: a ceiling on outgoing checks if many IPs gang up. */
+const ALL_PER_MINUTE = 300;
+
+/**
+ * Counted in memory, not in Postgres: anonymous tool traffic must never wake the database
+ * (Neon free compute hours). See memory-rate-limit.ts for the trade-off.
+ */
+const limiter = new MemoryRateLimiter();
 
 type Entry = { at: number; body: unknown };
 const cache = new Map<string, Entry>();
@@ -44,9 +53,10 @@ export async function runTool(
     return NextResponse.json({ error: message, code: "INVALID_DOMAIN" }, { status: 400 });
   }
   const ip = clientIp(req);
-  const limited = await rateLimit([
+  const limited = limiter.hit([
     { key: `tools:min:${ip}`, limit: PER_MINUTE, windowMs: MINUTE },
     { key: `tools:day:${ip}`, limit: PER_DAY, windowMs: 24 * HOUR },
+    { key: "tools:all", limit: ALL_PER_MINUTE, windowMs: MINUTE },
   ]);
   if (!limited.ok) {
     return tooMany(limited.retryAfterSec, "You've run a lot of checks. Please wait a moment and try again.");

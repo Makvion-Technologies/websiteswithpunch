@@ -4,9 +4,11 @@ import { prisma } from "@/lib/prisma";
 export const JOBS = {
   "cron:check": { label: "Daily check + cleanup", every: "Daily, 06:00 IST (Vercel cron)", staleMin: 26 * 60 },
   "cron:reports": { label: "Weekly report emails", every: "Daily, 07:00 IST (Vercel cron)", staleMin: 26 * 60 },
-  "worker:sites": { label: "Worker site list sync", every: "Cloudflare Worker, every few minutes", staleMin: 30 },
-  "worker:ingest": { label: "Worker check results", every: "Cloudflare Worker, every minute", staleMin: 15 },
-  "worker:heartbeats": { label: "Worker cron-job sync", every: "Cloudflare Worker, every few minutes", staleMin: 30 },
+  "worker:sites": { label: "Worker site list sync", every: "Cloudflare Worker, every 6 hours + on changes", staleMin: 7 * 60 },
+  "worker:ingest": { label: "Worker check results", every: "Cloudflare Worker, every 6 hours", staleMin: 7 * 60 },
+  "worker:heartbeats": { label: "Worker cron-job sync", every: "Cloudflare Worker, every 6 hours + on changes", staleMin: 7 * 60 },
+  // Marked only when the daily email budget refuses a message (shows as failed on the admin page).
+  "email:budget": { label: "Email budget (Resend free plan)", every: "Only when the daily cap is hit", staleMin: 1_000_000 },
 } as const;
 export type JobKey = keyof typeof JOBS;
 

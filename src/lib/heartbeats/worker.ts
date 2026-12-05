@@ -4,7 +4,7 @@ import { effectivePeriod, HEARTBEATS, heartbeatLimit } from "./config";
 
 /**
  * App → monitor Worker calls for heartbeats. Best effort: never throws, gives up after a few
- * seconds, and the Worker re-copies the whole list from /api/monitor/heartbeats every hour.
+ * seconds, and the Worker re-copies the whole list from /api/monitor/heartbeats every 6 hours.
  */
 const base = () => (process.env.MONITOR_WORKER_URL || "").replace(/\/$/, "");
 

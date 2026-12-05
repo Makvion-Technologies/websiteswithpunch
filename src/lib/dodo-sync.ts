@@ -13,6 +13,7 @@ import {
 } from "./dodo-subscription";
 import { enforceSiteLimit } from "./site-limits";
 import { applyTrialState } from "./trial";
+import { syncMonitor } from "./monitor/sync";
 
 export type SyncResult = "synced" | "ignored" | "no_user";
 
@@ -76,6 +77,7 @@ export async function syncSubscription(
       },
     });
     await enforceSiteLimit(user.id);
+    await syncMonitor(); // the Worker re-reads the site list now, not at the 6-hourly refresh
     return "synced";
   }
 
@@ -121,5 +123,6 @@ export async function syncSubscription(
     await prisma.site.updateMany({ where: { userId: user.id }, data: { keepOnDowngrade: false } });
   }
   await enforceSiteLimit(user.id);
+  await syncMonitor(); // plan / interval changes reach the Worker now, not at the 6-hourly refresh
   return "synced";
 }

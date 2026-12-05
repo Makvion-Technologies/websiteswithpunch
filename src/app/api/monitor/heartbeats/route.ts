@@ -12,7 +12,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Heartbeat list for the monitor Worker (copied hourly and after a change). Verified, non-admin
+ * Heartbeat list for the monitor Worker (copied every 6 hours and after a change). Verified, non-admin
  * accounts only; heartbeats over the plan limit (after a downgrade) are sent as paused.
  */
 export async function GET(req: Request) {

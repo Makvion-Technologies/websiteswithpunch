@@ -7,6 +7,7 @@ import { infoFields } from "@/lib/site-info";
 import { pruneRateLimits } from "@/lib/rate-limit";
 import { pruneUnverified } from "@/lib/email-verify";
 import { evaluateAlerts } from "@/lib/alerts";
+import { compactHistory, retentionCutoff } from "@/lib/monitor/compact";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,8 +23,6 @@ const RUN_BUDGET_MS = 40_000;
 const CONCURRENCY = 12;
 /** Hard cap per site (uptime 15s + SSL/domain lookups in parallel, 20s max). */
 const SITE_TIMEOUT_MS = 18_000;
-/** Check history older than this is deleted (longest analytics range is 90 days). */
-const RETENTION_DAYS = 100;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Only Vercel Cron's `Authorization: Bearer <CRON_SECRET>`, compared in constant time. */
@@ -122,12 +121,19 @@ export async function GET(req: Request) {
   }
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, sites.length) }, worker));
 
-  // Housekeeping: old check history, expired rate-limit rows, old webhook ids, and accounts that
+  // Housekeeping: old check history (deleted after 91 days, compacted after 7), expired rate-limit rows, old webhook ids, and accounts that
   // never verified their email within 48h (only if they have no sites and no Dodo customer).
-  const cleanup = { checks: 0, heartbeatHistory: 0, rateLimits: 0, webhookEvents: 0, unverifiedUsers: 0, codes: 0 };
+  const cleanup = { checks: 0, compacted: 0, heartbeatHistory: 0, rateLimits: 0, webhookEvents: 0, unverifiedUsers: 0, codes: 0 };
   try {
-    const cutoff = new Date(Date.now() - RETENTION_DAYS * DAY_MS);
+    // 91 days kept (longest analytics range is 90); hourly rows older than 7 days merged per day.
+    const cutoff = retentionCutoff();
     cleanup.checks = (await prisma.checkResult.deleteMany({ where: { checkedAt: { lt: cutoff } } })).count;
+    try {
+      const c = await compactHistory();
+      cleanup.compacted = c.removed - c.written;
+    } catch (err) {
+      console.error("[cron] history compaction failed", err);
+    }
     // Heartbeat missed/resumed history and daily ping counts: same window as check history.
     const [hbEvents, hbDays] = await Promise.all([
       prisma.heartbeatEvent.deleteMany({ where: { at: { lt: cutoff } } }),

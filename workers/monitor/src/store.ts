@@ -34,13 +34,16 @@ export async function setMeta(env: Env, k: string, v: string, at: number): Promi
     .run();
 }
 
+/** Cached lists older than this are re-read from the app even off-schedule (6 h + 10 min). */
+export const LIST_STALE_MS = 370 * MIN;
+
 /**
- * The site list, cached in D1. It is fetched from the app once an hour (or when forced),
- * so the app's database is not woken every minute.
+ * The site list, cached in D1. It is fetched from the app every 6 hours (or when forced: the app
+ * calls /sync when a site or plan changes), so the app's database is rarely woken.
  */
 export async function loadSites(env: Env, budget: Budget, now: number, refresh: boolean): Promise<Site[]> {
   const row = await getMeta(env, "sites");
-  const stale = !row || now - row.at > 70 * MIN;
+  const stale = !row || now - row.at > LIST_STALE_MS;
   if (refresh || stale) {
     const got = await app<{ enabled: boolean; sites: Site[] }>(env, budget, "/api/monitor/sites");
     if (got) {
