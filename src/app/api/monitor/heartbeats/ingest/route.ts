@@ -14,7 +14,7 @@ const schema = z.object({
 });
 
 /**
- * Hourly from the Worker: pings recorded per heartbeat in the last hour. Adds them to that
+ * Every 6 hours from the Worker (hourly on older builds): pings recorded per heartbeat since the last report. Adds them to that
  * day's count (90-day history) and stores the last ping time. Two queries for the whole batch.
  */
 export async function POST(req: Request) {

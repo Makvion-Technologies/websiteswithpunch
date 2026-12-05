@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useToast } from "@/components/Toast";
 import { alertsSentWhen } from "@/lib/monitor/config";
 import { HEARTBEATS } from "@/lib/heartbeats/config";
+import Link from "next/link";
 
 export type Prefs = { alertDown: boolean; alertSsl: boolean; alertDomain: boolean };
 const ROWS: { key: keyof Prefs; title: string; body: string }[] = [
@@ -45,6 +46,11 @@ export function AlertPrefs({ initial, email }: { initial: Prefs; email: string }
         <p className="label-caps text-muted">Email alerts</p>
         <p className="mt-1 text-sm text-muted">
           Sent to <span className="text-ink">{email}</span> {alertsSentWhen()}
+        </p>
+        <p className="mt-2 text-xs leading-5 text-muted">
+          Want alerts the moment they happen, even on a busy day?{" "}
+          <Link href="/dashboard/alerts" className="text-accent hover:underline">Add Slack, Discord or Telegram</Link>.
+          Chat alerts are instant and don&apos;t count toward email limits.
         </p>
       </div>
       <ul className="divide-y divide-rule">

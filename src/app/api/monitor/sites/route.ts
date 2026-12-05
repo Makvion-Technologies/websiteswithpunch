@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Site list for the monitor Worker (it caches this for an hour, so Neon wakes up rarely).
+ * Site list for the monitor Worker (it caches this for 6 hours and the app pushes changes, so Neon wakes up rarely).
  * Only unlocked sites of verified, non-admin accounts, sorted by interval and phase
  * (lib/monitor/schedule.ts). `e` = minutes between checks, `d` = time of the app's last failed check while the site is down (0 when up).
  */

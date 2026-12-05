@@ -51,12 +51,17 @@ export async function loadIncidents(siteIds: string[], since: Date): Promise<Sql
 
 export type SiteCheckStats = { siteId: string; total: number; up: number; avgMs: number | null };
 
-/** Per-site check count, up count and mean latency (rows with a latency above 0) since `since`. */
+/**
+ * Per-site check count, up count and mean latency (rows with a latency above 0) since `since`.
+ * Roll-up rows count as `samples` checks (NULL = one), so compacted history gives the same %.
+ */
 export async function loadCheckStats(siteIds: string[], since: Date): Promise<SiteCheckStats[]> {
   if (!siteIds.length) return [];
   const rows = await prisma.$queryRaw<Array<{ siteId: string; total: bigint; up: bigint; avgMs: number | null }>>`
-    SELECT "siteId", COUNT(*) AS total, COUNT(*) FILTER (WHERE status = 'up') AS up,
-           AVG("latencyMs") FILTER (WHERE "latencyMs" > 0)::float8 AS "avgMs"
+    SELECT "siteId", SUM(COALESCE(samples, 1)) AS total,
+           COALESCE(SUM(COALESCE(samples, 1)) FILTER (WHERE status = 'up'), 0) AS up,
+           (SUM("latencyMs"::float8 * COALESCE(samples, 1)) FILTER (WHERE "latencyMs" > 0)
+             / NULLIF(SUM(COALESCE(samples, 1)) FILTER (WHERE "latencyMs" > 0), 0)) AS "avgMs"
     FROM "CheckResult"
     WHERE "siteId" IN (${Prisma.join(siteIds)}) AND "checkedAt" >= ${since}
     GROUP BY "siteId"`;

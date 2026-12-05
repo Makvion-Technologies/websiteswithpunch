@@ -8,8 +8,12 @@ import { OverallBanner } from "@/components/status-page/OverallBanner";
 import { StatusRow } from "@/components/status-page/StatusRow";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
-/** Cached for 60 s (ISR) so an outage rush never reaches the database more than once a minute. */
-export const revalidate = 60;
+/**
+ * Cached for 5 minutes (ISR) so visitors and an outage rush reach the database at most once per
+ * page every 5 minutes (keeps Neon's free compute asleep). A confirmed outage or recovery shows
+ * here within 5 minutes; alerts themselves are sent straight away.
+ */
+export const revalidate = 300;
 export const dynamicParams = true;
 export async function generateStaticParams() {
   return [];

@@ -1,14 +1,14 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
-/** Per-site, per-UTC-day check counts (same rule as site analytics: a row counts as one check). */
+/** Per-site, per-UTC-day check counts. Roll-up rows count as `samples` checks (NULL = one check). */
 export type DayRow = { siteId: string; day: string; total: number; up: number };
 
 export async function uptimeDays(siteIds: string[], days: number): Promise<DayRow[]> {
   if (!siteIds.length) return [];
   const rows = await prisma.$queryRaw<Array<{ siteId: string; day: Date; total: bigint; up: bigint }>>`
     SELECT "siteId", date_trunc('day', "checkedAt" AT TIME ZONE 'UTC') AS day,
-           COUNT(*) AS total, COUNT(*) FILTER (WHERE status = 'up') AS up
+           SUM(COALESCE(samples, 1)) AS total, COALESCE(SUM(COALESCE(samples, 1)) FILTER (WHERE status = 'up'), 0) AS up
     FROM "CheckResult"
     WHERE "siteId" IN (${Prisma.join(siteIds)}) AND "checkedAt" >= now() - (${days}::int * interval '1 day')
     GROUP BY 1, 2`;

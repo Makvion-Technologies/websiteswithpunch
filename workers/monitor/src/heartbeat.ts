@@ -1,4 +1,5 @@
-import { app, getMeta, setMeta } from "./store";
+import { app, getMeta, LIST_STALE_MS, setMeta } from "./store";
+import { FLUSH_MIN } from "./rollup";
 import type { Budget, Env } from "./types";
 import { MIN } from "./types";
 
@@ -54,14 +55,14 @@ export async function hbStatus(env: Env, ids: string[]) {
   return results;
 }
 
-/** Copy the heartbeat list from the app (hourly, or when stale). Writes only what changed. */
+/** Copy the heartbeat list from the app (every 6 hours, or when stale). Writes only what changed. */
 export async function hbRefresh(env: Env, budget: Budget, now: number, force: boolean): Promise<number> {
   const meta = await getMeta(env, "hbsync");
-  if (!force && meta && now - meta.at < 70 * MIN) return -1;
+  if (!force && meta && now - meta.at < LIST_STALE_MS) return -1;
   const got = await app<{ enabled: boolean; hbs: Hb[] }>(env, budget, "/api/monitor/heartbeats");
   // App unreachable (or not deployed yet): try again in about 10 minutes, not every minute.
   if (!got) {
-    await setMeta(env, "hbsync", "0", now - 60 * MIN);
+    await setMeta(env, "hbsync", "0", now - LIST_STALE_MS + 10 * MIN);
     return -1;
   }
   const want = new Map((got.enabled ? got.hbs : []).filter(validHb).map((h) => [h.i, h]));
@@ -119,9 +120,12 @@ export async function hbTick(env: Env, budget: Budget, now: number) {
   return { down, up };
 }
 
-/** Once an hour: pings stored per heartbeat since the last report, for the 90-day history. */
+/**
+ * Every 6 hours: pings stored per heartbeat since the last report, for the 90-day history.
+ * Windows line up with UTC days (00, 06, 12, 18), so every count lands on the right day.
+ */
 export async function hbRollup(env: Env, budget: Budget, minute: number) {
-  const hourStart = Math.floor(minute / 60) * 60;
+  const hourStart = Math.floor(minute / FLUSH_MIN) * FLUSH_MIN;
   const done = await getMeta(env, "hbrolled");
   if (done && Number(done.v) >= hourStart) return null;
   const { results } = await env.DB.prepare("SELECT id AS i, cnt AS c, last_ping AS l FROM hb WHERE cnt > 0 LIMIT ?")

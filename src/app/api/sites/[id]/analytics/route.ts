@@ -78,7 +78,7 @@ export async function GET(req: Request, props: { params: Promise<{ id: string }>
         where: { siteId: site.id, checkedAt: to ? { gte: from, lte: to } : { gte: from } },
         orderBy: [{ checkedAt: "desc" }, { id: "desc" }],
         take: 5000,
-        select: { status: true, statusCode: true, latencyMs: true, error: true, checkedAt: true },
+        select: { status: true, statusCode: true, latencyMs: true, error: true, checkedAt: true, samples: true },
       })
     ).reverse();
 
@@ -110,10 +110,14 @@ export async function GET(req: Request, props: { params: Promise<{ id: string }>
     checkedAt: r.checkedAt,
   }));
 
-  const total = checks.length;
-  const up = checks.filter((c) => c.status === "up").length;
-  const down = checks.filter((c) => c.status === "down").length;
-  const error = checks.filter((c) => c.status === "error").length;
+  // Roll-up rows stand for `samples` checks (NULL = one check), so hourly and compacted daily
+  // history give the same uptime %.
+  const weightOf = (status: string) =>
+    rows.reduce((n, r) => (r.status === status ? n + (r.samples ?? 1) : n), 0);
+  const total = rows.reduce((n, r) => n + (r.samples ?? 1), 0);
+  const up = weightOf("up");
+  const down = weightOf("down");
+  const error = weightOf("error");
   const uptimePercent = total ? Math.round((up / total) * 1000) / 10 : null;
 
   const latencies = checks

@@ -1,12 +1,12 @@
 import { runChunk, type ChunkResult } from "./chunk";
-import { rollup } from "./rollup";
+import { FLUSH_MIN, rollup } from "./rollup";
 import { loadSites } from "./store";
 import { handlePing } from "./ping";
 import { hbRefresh, hbRollup, hbStatus, hbTick, putHb, validHb } from "./heartbeat";
 import type { Budget, Env, Site } from "./types";
 import { MIN } from "./types";
 
-/** Minute of the hour (UTC) when the site list is refreshed and last hour is rolled up. */
+/** Minute of the hour (UTC) when the last hour is rolled up (and, every 6 h, lists refreshed). */
 const HOURLY_AT = 2;
 /** One request may start at most 32 Worker invocations (itself included). */
 const MAX_FANOUT = 31;
@@ -72,11 +72,13 @@ function offset(id: string): number {
 
 async function tick(env: Env, now: number) {
   const minute = Math.floor(now / MIN);
-  const hourly = minute % 60 === HOURLY_AT;
+  // Site and heartbeat lists are re-read from the app every 6 hours (00:02, 06:02, … UTC); the app
+  // also pushes changes as they happen (/sync, /hbput), so this is only a safety net.
+  const refresh = minute % FLUSH_MIN === HOURLY_AT;
   const budget: Budget = { left: 48 };
-  const sites = await loadSites(env, budget, now, hourly);
+  const sites = await loadSites(env, budget, now, refresh);
   // Heartbeats run beside the site batches; a failure here never stops uptime checks.
-  const hb = heartbeats(env, now, minute, hourly).catch((e) => ({ error: String(e) }));
+  const hb = heartbeats(env, now, minute, refresh).catch((e) => ({ error: String(e) }));
   const size = Math.max(1, Math.min(Number(env.CHUNK) || 20, 90));
 
   // Batches are fixed by position in the (id-sorted) list, so a site stays in one batch.
@@ -101,19 +103,25 @@ async function tick(env: Env, now: number) {
     );
   }
 
-  // Roll up last hour (from minute 2 on; retried each minute until every batch is done).
+  // Roll up last hour into D1 (from minute 2 on; retried each minute until every batch is done)
+  // and, once per 6-hour window, send the buffered hours to the app. Shards that still hold
+  // buffered hours are included even if the list shrank, so no history is stranded.
   let rolled = 0;
-  if (minute % 60 >= HOURLY_AT && batches.length > 0) {
+  if (minute % 60 >= HOURLY_AT) {
     const hourStart = Math.floor(minute / 60) * 60;
-    const { results: marks } = await env.DB.prepare("SELECT k, v FROM meta WHERE k LIKE 'rolled:%'").all<{
-      k: string;
-      v: string;
-    }>();
-    const done = new Set(marks.filter((m) => Number(m.v) >= hourStart).map((m) => m.k));
+    const windowStart = Math.floor(minute / FLUSH_MIN) * FLUSH_MIN;
+    const { results: marks } = await env.DB.prepare(
+      "SELECT k, CASE WHEN k LIKE 'out:%' THEN '' ELSE v END AS v FROM meta WHERE k LIKE 'rolled:%' OR k LIKE 'flushed:%' OR k LIKE 'out:%'",
+    ).all<{ k: string; v: string }>();
+    const mark = new Map(marks.filter((m) => !m.k.startsWith("out:")).map((m) => [m.k, Number(m.v)]));
+    const pending = new Set(marks.filter((m) => m.k.startsWith("out:")).map((m) => Number(m.k.split(":")[1])));
+    const needRoll = (i: number) => i < batches.length && !((mark.get(`rolled:${i}`) ?? -1) >= hourStart);
+    const needFlush = (i: number) => pending.has(i) && !((mark.get(`flushed:${i}`) ?? -1) >= windowStart);
+    const shards = new Set<number>([...batches.map((_, i) => i), ...pending]);
     const room = Math.max(0, MAX_FANOUT - work.length);
-    const todo = batches
-      .map((_, i) => i)
-      .filter((i) => !done.has(`rolled:${i}`))
+    const todo = [...shards]
+      .sort((a, b) => a - b)
+      .filter((i) => needRoll(i) || needFlush(i))
       .slice(0, room);
     if (todo.length === 1 && !env.SELF) await rollup(env, { left: 2 }, minute, todo[0]);
     else await Promise.all(todo.map((shard) => self(env, "/rollup", { minute, shard })));
@@ -123,10 +131,10 @@ async function tick(env: Env, now: number) {
   return { minute, sites: sites.length, batches: work.length, waiting: due.length - work.length, rolled, results, hb: await hb };
 }
 
-/** List refresh (hourly or stale), missed / resumed check (every minute), ping roll-up (hourly). */
-async function heartbeats(env: Env, now: number, minute: number, hourly: boolean) {
+/** List refresh (6-hourly or stale), missed / resumed check (every minute), ping roll-up (6-hourly). */
+async function heartbeats(env: Env, now: number, minute: number, refresh: boolean) {
   const budget: Budget = { left: 3 };
-  const synced = await hbRefresh(env, budget, now, hourly);
+  const synced = await hbRefresh(env, budget, now, refresh);
   const changes = await hbTick(env, budget, now);
   const rolled = minute % 60 >= HOURLY_AT + 1 ? await hbRollup(env, budget, minute) : null;
   return { synced, ...changes, rolled };

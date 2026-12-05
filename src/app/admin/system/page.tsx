@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/admin/guard";
 import { JOBS, jobState, type JobKey } from "@/lib/admin/jobs";
 import { platformKpis } from "@/lib/admin/insights";
 import { FAST_CHECKS } from "@/lib/monitor/config";
+import { emailLimits, emailsSentToday } from "@/lib/email/budget";
 import { HEARTBEATS } from "@/lib/heartbeats/config";
 import { ago, clock } from "@/lib/activity/status";
 import { Meter } from "@/components/admin/charts";
@@ -14,10 +15,12 @@ export const metadata = { title: "System health" };
 export default async function AdminSystem() {
   await requireAdmin();
   const now = clock();
-  const [runs, k, rows] = await Promise.all([
+  const budget = emailLimits();
+  const [runs, k, rows, sentToday] = await Promise.all([
     prisma.jobRun.findMany(),
     platformKpis(now),
     Promise.all([prisma.user.count(), prisma.site.count(), prisma.checkResult.count(), prisma.alertLog.count(), prisma.userActivity.count(), prisma.rateLimit.count()]),
+    emailsSentToday(),
   ]);
   const byKey = new Map(runs.map((r) => [r.key, r]));
   const env = (v?: string) => Boolean(v && v.length > 0);
@@ -33,9 +36,10 @@ export default async function AdminSystem() {
   return (
     <div className="space-y-6">
       <AdminHeader title="System health" sub="Everything runs on free tiers: Vercel Hobby, Neon, Cloudflare Workers and Resend." />
-      <div className="grid gap-px border border-rule bg-rule md:grid-cols-2">
+      <div className="grid gap-px border border-rule bg-rule md:grid-cols-3">
         <Meter label="Worker check capacity" used={k.capacity.perMin} limit={k.capacity.limit} unit="checks/min" note="Above 80%: stop adding large accounts or move Free sites to slower checks." />
         <Meter label="Emails, last 24 hours (estimate)" used={k.emails.total} limit={k.emails.limit} unit="sent" note="Resend free plan allows 100 a day. Weekly reports are spread across the week." />
+        <Meter label="Email budget today (UTC)" used={sentToday} limit={budget.hard} unit="sent" note={`Routine mail pauses at ${budget.normal}; sign-in codes and down alerts may use up to ${budget.hard}. Resets at 05:30 IST.`} />
       </div>
       <Panel title="Scheduled jobs & Worker sync">
         <Table head={["Job", "Schedule", "Last run", "State", "Note"]}>

@@ -1,4 +1,7 @@
 /** One Resend HTTP call for every transactional email (no SDK). */
+import { claimEmailSlot, emailPriority } from "./budget";
+import { markRun } from "@/lib/admin/jobs";
+
 export type SendResult = { sent: true } | { sent: false; reason: string };
 
 export type OutgoingEmail = {
@@ -32,6 +35,14 @@ export async function sendEmail(mail: OutgoingEmail): Promise<SendResult> {
       console.info(`[email:${mail.tag}] RESEND_API_KEY not set. To ${mail.to}: ${mail.subject}\n${mail.text}`);
     }
     return { sent: false, reason: "RESEND_API_KEY not set" };
+  }
+  // Daily budget under Resend's free 100/day: routine mail stops first, critical mail last.
+  const priority = emailPriority(mail.tag);
+  const slot = await claimEmailSlot(priority);
+  if (!slot.ok) {
+    console.warn(`[email:${mail.tag}] daily email budget reached (${slot.limit}); not sent`);
+    markRun("email:budget", false, undefined, `Daily email budget reached: ${priority} mail paused at ${slot.limit}`);
+    return { sent: false, reason: "Daily email budget reached" };
   }
   try {
     const res = await fetch(process.env.RESEND_API_URL || "https://api.resend.com/emails", {

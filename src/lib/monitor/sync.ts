@@ -2,7 +2,7 @@ import { FAST_CHECKS } from "./config";
 
 /**
  * Best effort: tell the monitor Worker the site list changed, so a new or edited site is
- * checked within a minute instead of at the next hourly refresh. Never throws, never waits
+ * checked within a minute instead of at the next 6-hourly refresh. Never throws, never waits
  * more than 1.5 s, and does nothing unless fast checks are on and the Worker URL is set.
  */
 export async function syncMonitor(): Promise<void> {
@@ -17,6 +17,6 @@ export async function syncMonitor(): Promise<void> {
       cache: "no-store",
     });
   } catch {
-    // The hourly refresh picks the change up anyway.
+    // The 6-hourly refresh picks the change up anyway.
   }
 }

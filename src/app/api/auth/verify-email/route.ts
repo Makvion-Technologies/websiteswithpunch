@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { MINUTE, clientIp, rateLimit, tooMany } from "@/lib/rate-limit";
 import { checkCode, isVerified } from "@/lib/email-verify";
+import { syncMonitor } from "@/lib/monitor/sync";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,7 +37,10 @@ export async function POST(req: Request) {
 
   try {
     const result = await checkCode(session.user.id, code);
-    if (result.state === "ok") return NextResponse.json({ ok: true });
+    if (result.state === "ok") {
+      await syncMonitor(); // sites of a newly verified account start being checked within a minute
+      return NextResponse.json({ ok: true });
+    }
     if (result.state === "invalid") {
       const n = result.attemptsLeft;
       return NextResponse.json(
