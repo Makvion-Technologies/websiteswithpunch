@@ -26,6 +26,8 @@ function routeFor(path: string): Route {
   if (blog) return { path, file: "/blog/[slug]/page", params: { slug: blog[1] } };
   const down = /^\/is-down\/([^/]+)$/.exec(path);
   if (down) return { path, file: "/is-down/[site]/page", params: { site: down[1] } };
+  const cmp = /^\/compare\/([^/]+)$/.exec(path);
+  if (cmp) return { path, file: "/compare/[slug]/page", params: { slug: cmp[1] } };
   if (path === "/referrals") return { path, file: "/(app)/referrals/page", params: {} }; // signed-in and public views share one page
   return { path, file: `${path === "/" ? "" : path}/page`, params: {} };
 }

@@ -68,6 +68,7 @@ const paths = sitemap().map((e) => new URL(e.url).pathname);
 const fileFor = (p: string): [string, Record<string, string>] => {
   if (p.startsWith("/blog/")) return ["/blog/[slug]/page", { slug: p.slice(6) }];
   if (p.startsWith("/is-down/")) return ["/is-down/[site]/page", { site: p.slice(9) }];
+  if (p.startsWith("/compare/")) return ["/compare/[slug]/page", { slug: p.slice(9) }];
   if (p === "/referrals") return ["/(app)/referrals/page", {}];
   return [`${p === "/" ? "" : p}/page`, {}];
 };

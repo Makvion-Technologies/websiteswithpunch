@@ -43,6 +43,16 @@
 - [What Happens When a Domain Expires? Full Timeline](https://www.websiteswithpunch.com/blog/what-happens-when-a-domain-expires)
 - [Why Is My Website Down? 10 Common Causes and Fixes](https://www.websiteswithpunch.com/blog/why-is-my-website-down)
 
+## Comparisons
+- [Compare uptime monitoring tools](https://www.websiteswithpunch.com/compare)
+- [UptimeRobot alternative](https://www.websiteswithpunch.com/compare/uptimerobot-alternative)
+- [Better Stack vs Websites With Punch](https://www.websiteswithpunch.com/compare/better-stack-alternative)
+- [Pingdom alternative](https://www.websiteswithpunch.com/compare/pingdom-alternative)
+- [StatusCake alternative](https://www.websiteswithpunch.com/compare/statuscake-alternative)
+- [HetrixTools alternative](https://www.websiteswithpunch.com/compare/hetrixtools-alternative)
+- [Freshping alternative](https://www.websiteswithpunch.com/compare/freshping-alternative)
+- [Uptime Kuma alternative](https://www.websiteswithpunch.com/compare/uptime-kuma-alternative)
+
 ## Key pages
 - [Home](https://www.websiteswithpunch.com/)
 - [Features](https://www.websiteswithpunch.com/features)

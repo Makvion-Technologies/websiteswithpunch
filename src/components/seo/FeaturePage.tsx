@@ -65,7 +65,10 @@ export function FeaturePage({ content: c, Visual, tool }: Props) {
         </div>
         <aside aria-label="Related" className="min-w-0">
           <div className="lg:sticky lg:top-24">
-            <RailLinks title="Related" links={relatedFor(c.path, "features")} />
+            <div className="space-y-10">
+              <RailLinks title="Related" links={relatedFor(c.path, "features")} />
+              <RailLinks title="Comparing tools?" links={[{ href: "/compare", title: "Compare monitoring tools", body: "How we compare with UptimeRobot, Better Stack, Pingdom and more." }]} />
+            </div>
           </div>
         </aside>
       </div>

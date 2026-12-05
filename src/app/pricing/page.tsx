@@ -81,6 +81,12 @@ export default function PricingPage() {
             ))}
           </div>
           <p className="mt-8 text-sm text-muted">
+            Comparing tools? See how we stack up against <Link className={link} href="/compare/uptimerobot-alternative">UptimeRobot</Link>,{" "}
+            <Link className={link} href="/compare/better-stack-alternative">Better Stack</Link>,{" "}
+            <Link className={link} href="/compare/pingdom-alternative">Pingdom</Link> and{" "}
+            <Link className={link} href="/compare">others</Link>.
+          </p>
+          <p className="mt-3 text-sm text-muted">
             Full details: <Link className={link} href="/refund-policy">Refund &amp; Cancellation Policy</Link>
             {" · "}
             <Link className={link} href="/terms">Terms of Service</Link>
