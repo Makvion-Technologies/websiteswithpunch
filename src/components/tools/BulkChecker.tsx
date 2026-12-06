@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { startTransition, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { TrackLink } from "@/components/analytics/TrackLink";
+import { canDownloadExports } from "@/lib/exports";
 import { IconLock } from "@/components/marketing/icons";
 import { METER_FILL, METER_TEXT, METER_VARS, meterStyle } from "@/components/expiry-meters";
 import { Sk } from "@/components/skeleton/Sk";
@@ -23,7 +24,6 @@ import {
   rowStatus,
   sortRows,
   sslPct,
-  toCsv,
   type BulkData,
   type BulkRow,
   type SortMode,
@@ -203,18 +203,49 @@ function BulkResults({
   limitHit: string | null;
   surface: Surface;
 }) {
+  const { data: session, status } = useSession();
+  const [dlError, setDlError] = useState<string | null>(null);
+  const [dlBusy, setDlBusy] = useState(false);
+  const allowed = status === "authenticated" && canDownloadExports(session?.user);
+  const locked = status === "unauthenticated" || (status === "authenticated" && !allowed);
+  const hosts = rows.filter((r) => r.state === "done").map((r) => r.host);
   const done = rows.filter((r) => r.state !== "pending").length;
   const shown = sortRows(rows, sort);
-  function download() {
-    const blob = new Blob([toCsv(rows)], { type: "text/csv;charset=utf-8" });
-    const href = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = href;
-    a.download = `ssl-domain-expiry-${new Date().toISOString().slice(0, 10)}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(href), 1000);
+
+  async function download() {
+    setDlError(null);
+    setDlBusy(true);
+    try {
+      const res = await fetch("/api/tools/expiry/csv", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rows }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setDlError(typeof data.error === "string" ? data.error : "The download failed. Please try again.");
+        return;
+      }
+      const blob = await res.blob();
+      const href = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = `ssl-domain-expiry-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(href), 1000);
+    } catch {
+      setDlError("Network error. Check your connection and try again.");
+    } finally {
+      setDlBusy(false);
+    }
+  }
+
+  function rememberList() {
+    if (!hosts.length) return;
+    rememberPendingSite({ name: hosts[0], url: `https://${hosts[0]}` });
+    rememberPendingSites(hosts.map((h) => ({ name: h, url: `https://${h}` })));
   }
   return (
     <section aria-label="Results" className="mt-8">
@@ -241,20 +272,34 @@ function BulkResults({
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            onClick={download}
-            disabled={running}
-            className="inline-flex min-h-9 items-center gap-1.5 border border-rule bg-surface px-3 text-xs font-medium text-ink hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
-              <path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" strokeLinecap="square" />
-            </svg>
-            Download CSV
-          </button>
+          {locked ? (
+            <TrackLink
+              href={status === "authenticated" ? "/plan" : bulkSignupHref(Math.max(hosts.length, 1), hosts[0])}
+              source="csv_locked"
+              onClick={rememberList}
+              title="CSV export is included on a plan"
+              className="inline-flex min-h-9 items-center gap-1.5 border border-rule bg-surface px-3 text-xs font-medium text-ink hover:border-accent hover:text-accent"
+            >
+              <IconLock className="h-3.5 w-3.5" />
+              Paid plans
+            </TrackLink>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void download()}
+              disabled={running || dlBusy || status === "loading"}
+              className="inline-flex min-h-9 items-center gap-1.5 border border-rule bg-surface px-3 text-xs font-medium text-ink hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+                <path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" strokeLinecap="square" />
+              </svg>
+              {dlBusy ? "Downloading…" : "Download CSV"}
+            </button>
+          )}
         </div>
       </div>
       {limitHit && <p role="alert" className="mt-3 text-sm font-medium text-danger">{limitHit}</p>}
+      {dlError && <p role="alert" className="mt-3 text-sm font-medium text-danger">{dlError}</p>}
       <div className="mt-3 overflow-x-auto border border-rule bg-surface">
         <table className="w-full min-w-[600px] border-collapse text-left text-sm">
           <caption className="sr-only">SSL certificate and domain registration expiry for each domain</caption>

@@ -69,7 +69,7 @@ export const bulkChecker = {
     },
     {
       q: "Is the bulk checker free?",
-      a: "Yes, with no account and no limit on how often you come back, within the per-minute and per-day limits above. Your list isn't saved to an account; the CSV is created in your browser.",
+      a: "Yes, with no account and no limit on how often you come back, within the per-minute and per-day limits above. Your list isn't saved to an account. Downloading the results as a CSV is included on a plan (including the original Free plan and during a trial).",
     },
     {
       q: "Can I get reminders before these expire?",
