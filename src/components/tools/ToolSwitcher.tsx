@@ -14,8 +14,10 @@ export const TOOLS = [
 
 /** What the visitor typed (or the ?q= already in the address bar), so switching tools keeps the domain. */
 function carriedDomain(): string {
-  const typed = document.querySelector<HTMLInputElement>('form input[name="q"]')?.value.trim() ?? "";
-  return (typed || queryFromSearch(window.location.search)).slice(0, 300);
+  const typed = document.querySelector<HTMLInputElement | HTMLTextAreaElement>('form [name="q"]')?.value.trim() ?? "";
+  // The bulk checker holds a list: carry its first domain.
+  const first = (v: string) => v.split(/[\s,;]+/)[0] ?? "";
+  return first(typed || queryFromSearch(window.location.search)).slice(0, 300);
 }
 
 /**

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ComponentType } from "react";
+import { BulkPreview } from "./preview-bulk";
 import { DomainPreview } from "./preview-domain";
 import { DownPreview } from "./preview-down";
 import { SlaPreview } from "./preview-sla";
@@ -33,6 +34,13 @@ const CARDS: { href: string; title: string; value: string; button: string; Previ
     value: "Turn 99.9% or any SLA into allowed downtime per day, week, month and year.",
     button: "Calculate downtime",
     Preview: SlaPreview,
+  },
+  {
+    href: "/tools/bulk-ssl-domain-checker",
+    title: "Bulk SSL & domain checker",
+    value: "Paste up to 20 domains and see every SSL and domain renewal, soonest first, with CSV export.",
+    button: "Check domains in bulk",
+    Preview: BulkPreview,
   },
 ];
 

@@ -105,7 +105,7 @@ test("structured data on every sitemap page: valid JSON, named breadcrumbs, FAQs
 });
 
 test("pages that Search Console flagged emit named breadcrumbs", async () => {
-  for (const p of ["/features", "/tools", "/tools/website-down-checker", "/tools/ssl-checker", "/tools/domain-expiry-checker", "/tools/uptime-calculator", "/website-alerts", "/status-pages", "/weekly-reports", "/expiry-calendar", "/uptime-badges", "/ssl-certificate-monitoring", "/domain-expiry-monitoring", "/uptime-monitoring", "/is-down/zomato.com"]) {
+  for (const p of ["/features", "/tools", "/tools/website-down-checker", "/tools/ssl-checker", "/tools/domain-expiry-checker", "/tools/uptime-calculator", "/tools/bulk-ssl-domain-checker", "/website-alerts", "/status-pages", "/weekly-reports", "/expiry-calendar", "/uptime-badges", "/ssl-certificate-monitoring", "/domain-expiry-monitoring", "/uptime-monitoring", "/is-down/zomato.com"]) {
     const [file, params] = fileFor(p);
     const { mod } = await loadPage(file, params);
     const html = await renderHtml(createElement(mod.default as never, { params: Promise.resolve(params) } as never));
@@ -182,4 +182,24 @@ test("/tools/ssl-checker targets 'ssl checker' and 'check ssl certificate' in th
   assert.match(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? "", /SSL checker/i);
   assert.match(text, /check an SSL certificate/i);
   assert.match(text, /free SSL checker/i);
+});
+
+test("bulk checker: FAQ JSON-LD, tool app schema and links to the single tools and monitoring pages", async () => {
+  const { mod } = await loadPage("/tools/bulk-ssl-domain-checker/page");
+  const html = await renderHtml(createElement(mod.default as never));
+  const nodes = nodesOf(jsonLdBlocks(html));
+  assert.ok(nodes.some((n) => n["@type"] === "FAQPage"), "FAQPage");
+  assert.ok(nodes.some((n) => n["@type"] === "WebApplication"), "WebApplication");
+  for (const href of ["/tools/ssl-checker", "/tools/domain-expiry-checker", "/ssl-certificate-monitoring", "/domain-expiry-monitoring", "/expiry-calendar"]) {
+    assert.ok(html.includes(`href="${href}"`), `no link to ${href}`);
+  }
+  assert.ok(!html.includes("mailto:"), "no mailto links");
+});
+
+test("the single tools and the SSL / domain feature pages link to the bulk checker", async () => {
+  for (const p of ["/tools/ssl-checker", "/tools/domain-expiry-checker", "/ssl-certificate-monitoring", "/domain-expiry-monitoring"]) {
+    const { mod } = await loadPage(`${p}/page`);
+    const html = await renderHtml(createElement(mod.default as never));
+    assert.ok(html.includes('href="/tools/bulk-ssl-domain-checker"'), `${p} must link to the bulk checker`);
+  }
 });

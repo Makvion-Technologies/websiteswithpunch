@@ -9,7 +9,7 @@ function Base({ children, className = "h-[18px] w-[18px]" }: { children: ReactNo
   );
 }
 
-export type DashIconName = "overview" | "monitors" | "cron" | "calendar" | "status" | "alerts" | "report" | "settings" | "profile" | "plan" | "referrals" | "more" | "tool-down" | "tool-ssl" | "tool-domain" | "tool-sla" | "tools";
+export type DashIconName = "overview" | "monitors" | "cron" | "calendar" | "status" | "alerts" | "report" | "settings" | "profile" | "plan" | "referrals" | "more" | "tool-down" | "tool-ssl" | "tool-domain" | "tool-sla" | "tool-bulk" | "tools";
 
 const PATHS: Record<DashIconName, ReactNode> = {
   overview: <path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z" />,
@@ -75,6 +75,7 @@ const PATHS: Record<DashIconName, ReactNode> = {
       <path d="M8 15v-4M12 15V8M16 15v-7" />
     </>
   ),
+  "tool-bulk": <path d="M4 6h2M4 12h2M4 18h2M9 6h11M9 12h11M9 18h7" />,
   tools: (
     <>
       <path d="M4 7h7v10H4zM13 7h7v4h-7zM13 13h7v4h-7z" />

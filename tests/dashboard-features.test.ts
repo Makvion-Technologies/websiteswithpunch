@@ -95,6 +95,7 @@ test("dashboard nav items are serialisable and match the right paths", async () 
   assert.deepEqual(at("/referrals"), ["Referrals"]);
   assert.deepEqual(at("/tools/uptime-calculator"), ["Uptime calculator"]);
   assert.deepEqual(at("/tools/ssl-checker"), ["SSL checker"]);
+  assert.deepEqual(at("/tools/bulk-ssl-domain-checker"), ["Bulk SSL & domain checker"]);
   assert.ok(items.some((i) => i.href === "/tools/uptime-calculator"));
 });
 

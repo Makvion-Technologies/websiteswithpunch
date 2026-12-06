@@ -8,6 +8,7 @@ export const TOOL_LINKS: RelatedLink[] = [
   { href: "/tools/domain-expiry-checker", title: "Domain expiry checker", body: "Registrar, expiry date and days left, read live from the registry over RDAP." },
   { href: "/tools/website-down-checker", title: "Website down checker", body: "Is it down for everyone or just you? Status code, response time and redirects." },
   { href: "/tools/uptime-calculator", title: "Uptime calculator", body: "Turn 99.9% or any SLA into allowed downtime per day, month and year." },
+  { href: "/tools/bulk-ssl-domain-checker", title: "Bulk SSL & domain checker", body: "SSL and domain expiry for up to 20 sites at once, sorted by the soonest renewal, with CSV export." },
 ];
 
 export const FEATURE_LINKS: RelatedLink[] = [

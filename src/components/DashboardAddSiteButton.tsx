@@ -7,7 +7,7 @@ import { useToast } from "@/components/Toast";
 import { track } from "@/lib/analytics/track";
 import { autoAddOutcome } from "@/lib/pending-site-add";
 import { AddSiteModal } from "@/components/AddSiteModal";
-import { takePendingSite, type PendingSite } from "@/lib/pending-site";
+import { takePendingSite, takePendingSites, type PendingSite } from "@/lib/pending-site";
 
 export function DashboardAddSiteButton({
   atLimit,
@@ -32,8 +32,14 @@ export function DashboardAddSiteButton({
     if (!pickUpPending || atLimit) return;
     // takePendingSite() clears the stored site as it reads it, so a second effect run (Strict Mode,
     // a refresh while the request is in flight) finds nothing and can't add it twice.
-    const site = takePendingSite();
-    if (!site) return;
+    const first = takePendingSite();
+    const queue = [...(first ? [first] : []), ...takePendingSites().filter((s) => s.url !== first?.url)];
+    if (!queue.length) return;
+    if (queue.length > 1) {
+      void addMany(queue);
+      return;
+    }
+    const site = queue[0];
     void (async () => {
       try {
         const res = await fetch("/api/sites", {
@@ -59,6 +65,55 @@ export function DashboardAddSiteButton({
       setPrefill(site);
       setOpen(true);
     })();
+
+    /** A list from the bulk checker: add one at a time until the plan is full. */
+    async function addMany(list: PendingSite[]) {
+      let added = 0;
+      let already = 0;
+      let firstFailed: PendingSite | null = null;
+      let left = 0;
+      for (let i = 0; i < list.length; i++) {
+        const s = list[i];
+        try {
+          const res = await fetch("/api/sites", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: s.name, url: s.url }),
+          });
+          const data = await res.json().catch(() => ({}));
+          const outcome = autoAddOutcome(res.status, data?.code);
+          if (outcome === "added") {
+            added++;
+            track("site_autoadd", { from: "bulk" });
+            continue;
+          }
+          if (outcome === "exists") {
+            already++;
+            continue;
+          }
+          firstFailed ??= s;
+          // Plan full or rate limited: stop here, the rest can't be added either.
+          if (data?.code === "SITE_LIMIT" || res.status === 429) {
+            left = list.length - i;
+            break;
+          }
+          left++;
+        } catch {
+          firstFailed ??= s;
+          left++;
+        }
+      }
+      if (added) router.refresh();
+      const parts: string[] = [];
+      if (added) parts.push(`${added} site${added === 1 ? " is" : "s are"} added and being monitored.`);
+      if (already) parts.push(`${already} ${already === 1 ? "was" : "were"} already on your dashboard.`);
+      if (left) parts.push(`${left} couldn't be added${added ? " (your plan may be full)" : ""}.`);
+      if (parts.length) toast(parts.join(" "), left ? "info" : "success");
+      if (!added && !already && firstFailed) {
+        setPrefill(firstFailed);
+        setOpen(true);
+      }
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pickUpPending, atLimit]);
 

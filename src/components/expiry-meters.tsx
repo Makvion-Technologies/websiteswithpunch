@@ -19,10 +19,10 @@ const RULE = "hsl(var(--rule))";
  * Colour follows % remaining (see expiryHue). The hue is set inline as
  * --meter-h; lightness switches per theme so it reads in light and dark.
  */
-const METER_VARS = "[--meter-l:44%] dark:[--meter-l:55%]";
-const METER_FILL = "hsl(var(--meter-h) 72% var(--meter-l))";
-const METER_TEXT = "text-[hsl(var(--meter-h)_70%_32%)] dark:text-[hsl(var(--meter-h)_75%_66%)]";
-const meterStyle = (h: number) => ({ "--meter-h": String(h) }) as CSSProperties;
+export const METER_VARS = "[--meter-l:44%] dark:[--meter-l:55%]";
+export const METER_FILL = "hsl(var(--meter-h) 72% var(--meter-l))";
+export const METER_TEXT = "text-[hsl(var(--meter-h)_70%_32%)] dark:text-[hsl(var(--meter-h)_75%_66%)]";
+export const meterStyle = (h: number) => ({ "--meter-h": String(h) }) as CSSProperties;
 
 export function ExpiryRingCard({
   title,

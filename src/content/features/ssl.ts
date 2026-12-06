@@ -37,7 +37,7 @@ export const sslFeature = {
     {
       h: "One list for every client certificate",
       p: [
-        "If you build or maintain sites for clients, certificates live in different places: a managed host here, a CDN there, a VPS with certbot somewhere else. Adding each site to one dashboard gives you a single sorted view of who is closest to expiry, without logging in to every provider. Want a one-off look at a single domain first? Use the free SSL checker, which also shows the issuer, the hostnames covered and whether browsers trust the certificate.",
+        "If you build or maintain sites for clients, certificates live in different places: a managed host here, a CDN there, a VPS with certbot somewhere else. Adding each site to one dashboard gives you a single sorted view of who is closest to expiry, without logging in to every provider. Want a one-off look at a single domain first? Use the free SSL checker, which also shows the issuer, the hostnames covered and whether browsers trust the certificate. Already have a list of client sites? Paste up to 20 into the [bulk SSL and domain expiry checker](/tools/bulk-ssl-domain-checker) to see which certificates renew first.",
       ],
     },
     {

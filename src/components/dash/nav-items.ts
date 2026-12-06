@@ -10,6 +10,7 @@ const TOOL_ICON: Record<string, DashIconName> = {
   "/tools/ssl-checker": "tool-ssl",
   "/tools/domain-expiry-checker": "tool-domain",
   "/tools/uptime-calculator": "tool-sla",
+  "/tools/bulk-ssl-domain-checker": "tool-bulk",
 };
 
 function toolNavItems(): DashNavItem[] {
