@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ComponentType } from "react";
 import { DomainPreview } from "./preview-domain";
 import { DownPreview } from "./preview-down";
+import { SlaPreview } from "./preview-sla";
 import { SslPreview } from "./preview-ssl";
 
 const CARDS: { href: string; title: string; value: string; button: string; Preview: ComponentType }[] = [
@@ -25,6 +26,13 @@ const CARDS: { href: string; title: string; value: string; button: string; Previ
     value: "Down for everyone or just you? Status code, response time and final URL.",
     button: "Check if a site is down",
     Preview: DownPreview,
+  },
+  {
+    href: "/tools/uptime-calculator",
+    title: "Uptime calculator",
+    value: "Turn 99.9% or any SLA into allowed downtime per day, week, month and year.",
+    button: "Calculate downtime",
+    Preview: SlaPreview,
   },
 ];
 

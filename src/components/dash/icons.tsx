@@ -9,7 +9,7 @@ function Base({ children, className = "h-[18px] w-[18px]" }: { children: ReactNo
   );
 }
 
-export type DashIconName = "overview" | "monitors" | "cron" | "calendar" | "status" | "alerts" | "report" | "settings" | "profile" | "plan" | "referrals" | "more";
+export type DashIconName = "overview" | "monitors" | "cron" | "calendar" | "status" | "alerts" | "report" | "settings" | "profile" | "plan" | "referrals" | "more" | "tool-down" | "tool-ssl" | "tool-domain" | "tool-sla" | "tools";
 
 const PATHS: Record<DashIconName, ReactNode> = {
   overview: <path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z" />,
@@ -56,6 +56,30 @@ const PATHS: Record<DashIconName, ReactNode> = {
     </>
   ),
   more: <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth={3} />,
+  "tool-down": <path d="M3 12h3.5l2-5 3 10 2.5-6H21" />,
+  "tool-ssl": (
+    <>
+      <path d="M5 10h14v10H5z" />
+      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+    </>
+  ),
+  "tool-domain": (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+    </>
+  ),
+  "tool-sla": (
+    <>
+      <path d="M4 19V5M4 19h16" />
+      <path d="M8 15v-4M12 15V8M16 15v-7" />
+    </>
+  ),
+  tools: (
+    <>
+      <path d="M4 7h7v10H4zM13 7h7v4h-7zM13 13h7v4h-7z" />
+    </>
+  ),
 };
 
 export function DashIcon({ name, className }: { name: DashIconName; className?: string }) {
