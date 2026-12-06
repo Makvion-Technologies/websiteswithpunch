@@ -3,6 +3,7 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { FaqBlock } from "@/components/seo/FaqBlock";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SplitLayout } from "@/components/layout/SplitLayout";
+import { TOOL_PROSE } from "@/components/layout/frame";
 import { ToolRail } from "@/components/layout/ToolRail";
 import { BulkChecker } from "@/components/tools/BulkChecker";
 import { ToolSwitcher } from "@/components/tools/ToolSwitcher";
@@ -40,11 +41,11 @@ export default function Page() {
         <ToolSwitcher current={c.path} />
       </div>
       <BulkChecker />
-      <p className="mt-16 text-base leading-relaxed text-muted sm:text-lg">{c.intro}</p>
-      <div className={`mt-12 ${BELOW}`}>
+      <p className={`mt-16 text-base leading-relaxed text-muted sm:text-lg ${TOOL_PROSE}`}>{c.intro}</p>
+      <div className={`mt-12 ${BELOW} ${TOOL_PROSE}`}>
         <Article sections={c.sections} />
       </div>
-      <div className={`mt-16 ${BELOW}`}>
+      <div className={`mt-16 ${BELOW} ${TOOL_PROSE}`}>
         <FaqBlock faqs={c.faqs} />
       </div>
     </SplitLayout>

@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useSession } from "next-auth/react";
 import { useEffect, useId, useRef, useState } from "react";
 import { TrackLink } from "@/components/analytics/TrackLink";
 import { track } from "@/lib/analytics/track";
+import { byCadence } from "@/lib/monitor/config";
 import { trialSignupHref } from "@/lib/signup-link";
 import {
   PERIODS,
@@ -31,6 +33,7 @@ const BAD = "border-danger focus:ring-danger/20";
  * and the client, so the first paint never hydrates into a different result.
  */
 export function SlaCalculator({ ctaBody }: { ctaBody: string }) {
+  const signedIn = useSession().status === "authenticated";
   const [mode, setMode] = useState<Mode>("uptime");
   const [uptimeInput, setUptimeInput] = useState("99.9");
   const [downInput, setDownInput] = useState("");
@@ -234,18 +237,27 @@ export function SlaCalculator({ ctaBody }: { ctaBody: string }) {
 
       <aside aria-label="Monitor your site" className="mt-5 border border-l-[3px] border-rule border-l-accent bg-accent-soft px-4 py-3.5 sm:px-5">
         <p className="text-sm font-semibold text-ink sm:text-base">Know your real uptime</p>
-        <p className="mt-1 text-sm leading-relaxed text-muted">{ctaBody}</p>
+        <p className="mt-1 text-sm leading-relaxed text-muted">
+          {signedIn
+            ? byCadence(
+                "Add a site on your dashboard and we check it every minute, then email you when it goes down, and again when it's back.",
+                "Add a site on your dashboard and we check it once a day, then email you when a check finds it down, and again when it's back.",
+              )
+            : ctaBody}
+        </p>
         <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
           <TrackLink
-            href={trialSignupHref()}
+            href={signedIn ? "/dashboard" : trialSignupHref()}
             source="tool-uptime"
             className="inline-flex min-h-10 w-full items-center justify-center bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-hover sm:w-auto"
           >
-            Start 30-day free trial
+            {signedIn ? "Go to my dashboard" : "Start 30-day free trial"}
           </TrackLink>
-          <Link href="/pricing" className="inline-flex min-h-9 items-center text-sm text-muted underline-offset-4 hover:text-ink hover:underline">
-            See pricing
-          </Link>
+          {!signedIn && (
+            <Link href="/pricing" className="inline-flex min-h-9 items-center text-sm text-muted underline-offset-4 hover:text-ink hover:underline">
+              See pricing
+            </Link>
+          )}
         </div>
       </aside>
     </div>

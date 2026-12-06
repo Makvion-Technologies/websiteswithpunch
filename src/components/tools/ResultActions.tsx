@@ -65,9 +65,11 @@ export function ResultCta({ kind, host, data }: { kind: ToolKind; host: string; 
         >
           {signedIn ? "Add to my dashboard" : "Start 30-day free trial"}
         </TrackLink>
-        <Link href="/pricing" className="inline-flex min-h-9 items-center text-sm text-muted underline-offset-4 hover:text-ink hover:underline">
-          See pricing
-        </Link>
+        {!signedIn && (
+          <Link href="/pricing" className="inline-flex min-h-9 items-center text-sm text-muted underline-offset-4 hover:text-ink hover:underline">
+            See pricing
+          </Link>
+        )}
       </div>
       {!signedIn && (
         <p className="mt-2 text-xs text-muted">Card required to start, then ${PLANS.starter.price}/mo. Cancel anytime in the trial and pay nothing.</p>
