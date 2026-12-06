@@ -9,3 +9,6 @@ export const SPLIT = "grid min-w-0 gap-14 lg:grid-cols-[minmax(0,720px)_minmax(0
 
 /** Reading measure for prose (legal pages, guides, long explainers). */
 export const PROSE = "max-w-[720px]";
+
+/** Reading measure for the explainer under a tool: stays 720px even when the checker is wider. */
+export const TOOL_PROSE = "max-w-[720px]";

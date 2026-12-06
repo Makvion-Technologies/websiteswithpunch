@@ -41,7 +41,7 @@ export const domainChecker = {
         "Turn on auto-renew and check the card on file expires after the next renewal date.",
         "Update the registrant and account email to an address that will still be read in a few years, ideally a shared inbox rather than one person.",
         "Consider renewing for several years at once for domains that matter. Most registries allow up to ten years.",
-        "Keep a list of every domain you're responsible for with its expiry date, and look at it regularly, or let a monitoring dashboard keep it for you.",
+        "Keep a list of every domain you're responsible for with its expiry date, and look at it regularly. Paste the whole list into the [bulk SSL and domain expiry checker](/tools/bulk-ssl-domain-checker) to see every renewal date at once, or let a monitoring dashboard keep it for you.",
       ],
     },
     {
@@ -74,7 +74,7 @@ export const domainChecker = {
     },
     {
       q: "Can I track expiry dates for many domains?",
-      a: "Yes. Websites With Punch looks up the domain expiry of every site you add once a day and shows the days left on one dashboard, next to uptime and SSL. The free plan covers one site; Pro covers 10 and Business 50.",
+      a: "Yes. Websites With Punch looks up the domain expiry of every site you add once a day and shows the days left on one dashboard, next to uptime and SSL. Starter covers 10 sites with a 30-day free trial, Pro covers 30 and Business 100. To look up to 20 domains at once for free, use the bulk SSL and domain expiry checker.",
     },
   ] satisfies Faq[],
   cta: "Add your site and we look up its domain expiry every day, next to uptime and SSL, so the renewal date is always one glance away. From $5/month for 10 sites, with a 30-day free trial. The days left show on your dashboard, amber at 30 and red at 7, and we email you 30, 7 and 1 day before expiry.",

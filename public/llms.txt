@@ -24,6 +24,7 @@
 ## Free tools (no signup)
 - [SSL checker](https://www.websiteswithpunch.com/tools/ssl-checker): issuer, expiry date, days left, covered hostnames and browser trust for any public domain.
 - [Domain expiry checker](https://www.websiteswithpunch.com/tools/domain-expiry-checker): registrar, expiry date and days left via RDAP.
+- [Bulk SSL & domain expiry checker](https://www.websiteswithpunch.com/tools/bulk-ssl-domain-checker): SSL and domain expiry for up to 20 domains at once, sortable by soonest renewal, with CSV export.
 - [Website down checker](https://www.websiteswithpunch.com/tools/website-down-checker): status code, response time and final URL from our server.
 - [Uptime calculator](https://www.websiteswithpunch.com/tools/uptime-calculator): convert 99.9% or any SLA into allowed downtime per day, week, month and year.
 

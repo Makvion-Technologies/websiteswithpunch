@@ -4,6 +4,7 @@ import { SlaTable } from "@/components/tools/SlaTable";
 import { StageChip, ToolStage } from "@/components/tools/ToolStage";
 import { ToolSwitcher } from "@/components/tools/ToolSwitcher";
 import { SplitLayout } from "@/components/layout/SplitLayout";
+import { TOOL_PROSE } from "@/components/layout/frame";
 import { ToolRail } from "@/components/layout/ToolRail";
 import { SITE_NAME, SITE_URL } from "@/lib/site-config";
 import type { ToolContent } from "./ToolPage";
@@ -40,14 +41,14 @@ export function CalculatorPage({ content: c }: { content: ToolContent }) {
       <ToolStage className="mt-3" icon={<IconChart className="h-4 w-4" />} title="Uptime calculator" badge={<StageChip>Free · no signup</StageChip>}>
         <SlaCalculator ctaBody={c.cta} />
       </ToolStage>
-      <p className="mt-16 text-base leading-relaxed text-muted sm:text-lg">{c.intro}</p>
-      <div className={BELOW}>
+      <p className={`mt-16 text-base leading-relaxed text-muted sm:text-lg ${TOOL_PROSE}`}>{c.intro}</p>
+      <div className={`${BELOW} ${TOOL_PROSE}`}>
         <SlaTable />
       </div>
-      <div className={`mt-12 ${BELOW}`}>
+      <div className={`mt-12 ${BELOW} ${TOOL_PROSE}`}>
         <Article sections={c.sections} />
       </div>
-      <div className={`mt-16 ${BELOW}`}>
+      <div className={`mt-16 ${BELOW} ${TOOL_PROSE}`}>
         <FaqBlock faqs={c.faqs} />
       </div>
     </SplitLayout>

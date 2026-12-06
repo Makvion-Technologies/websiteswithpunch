@@ -7,8 +7,8 @@
  * No personal data: tag values are short slugs only. Never pass emails, domains or names.
  */
 export type FunnelEvent =
-  | "tool_check" // a free checker produced a result (tags: tool=ssl|domain|down|uptime, surface=tool|is-down)
-  | "cta_click" // a signup / trial button was clicked (tag: source=tool-ssl|tool-domain|tool-down|tool-uptime|is-down|blog|…)
+  | "tool_check" // a free checker produced a result (tags: tool=ssl|domain|down|uptime|bulk, surface=tool|is-down)
+  | "cta_click" // a signup / trial button was clicked (tag: source=tool-ssl|tool-domain|tool-down|tool-uptime|tool-bulk|is-down|blog|…)
   | "signup_view" // /signup opened
   | "signup_complete" // account created (before email verification)
   | "checkout_start" // verified, sent to the card / checkout page (tag: plan)

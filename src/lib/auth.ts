@@ -23,6 +23,7 @@ function withUser(token: JWT, user: User): JWT {
   token.id = user.id;
   token.plan = user.plan || "free";
   token.dodoStatus = user.dodoStatus;
+  token.legacyFree = user.legacyFree === true;
   token.ev = user.verified !== false;
   return token;
 }
@@ -32,6 +33,7 @@ function session({ session, token }: { session: Session; token: JWT }): Session 
     session.user.id = token.id as string;
     session.user.plan = (token.plan as string) || "free";
     session.user.dodoStatus = (token.dodoStatus as string | null) || null;
+    session.user.legacyFree = token.legacyFree === true;
     // Sessions from before verification existed carry no flag; those users all predate it.
     session.user.verified = token.ev !== false;
     // Re-derived from ADMIN_EMAILS on every read, so removing an email takes effect at once.
@@ -88,6 +90,7 @@ export const authOptions: NextAuthOptions = {
           name: user.name,
           plan: user.plan,
           dodoStatus: user.dodoStatus,
+          legacyFree: user.legacyFree,
         };
       },
     }),
@@ -102,12 +105,13 @@ export const authOptions: NextAuthOptions = {
       if (token.id) {
         const dbUser = await prisma.user.findUnique({
           where: { id: token.id as string },
-          select: { plan: true, dodoStatus: true, name: true, email: true, emailVerified: true, createdAt: true },
+          select: { plan: true, dodoStatus: true, legacyFree: true, name: true, email: true, emailVerified: true, createdAt: true },
         });
         if (dbUser) {
           token.ev = isVerified(dbUser);
           token.plan = dbUser.plan;
           token.dodoStatus = dbUser.dodoStatus;
+          token.legacyFree = dbUser.legacyFree === true;
           token.name = dbUser.name;
           token.email = dbUser.email;
         }

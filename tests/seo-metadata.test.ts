@@ -40,7 +40,7 @@ test("the sitemap covers every static route, blog post, tool page and is-down pa
   for (const p of [
     "/", "/pricing", "/features", "/website-alerts", "/status-pages", "/weekly-reports", "/expiry-calendar",
     "/uptime-badges", "/ssl-certificate-monitoring", "/domain-expiry-monitoring", "/tools",
-    "/tools/website-down-checker", "/tools/ssl-checker", "/tools/domain-expiry-checker", "/tools/uptime-calculator",
+    "/tools/website-down-checker", "/tools/ssl-checker", "/tools/domain-expiry-checker", "/tools/uptime-calculator", "/tools/bulk-ssl-domain-checker",
     "/blog/certbot-auto-renewal", "/blog/fix-502-503-504-errors", "/blog/why-is-my-website-down",
     "/blog/ssl-certificate-expired", "/blog/what-happens-when-a-domain-expires",
     "/is-down/zomato.com", "/is-down/passportindia.gov.in",
@@ -112,6 +112,7 @@ test("striking-distance titles target the exact queries", async () => {
     "/tools/website-down-checker": /Website Down Checker/i,
     "/tools/domain-expiry-checker": /Domain Expiry Checker/i,
     "/tools/uptime-calculator": /Uptime Calculator/i,
+    "/tools/bulk-ssl-domain-checker": /^Bulk SSL & Domain Expiry Checker/,
   };
   for (const [path, re] of Object.entries(want)) {
     const r = routeFor(path);

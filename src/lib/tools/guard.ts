@@ -34,6 +34,19 @@ function remember(key: string, body: unknown) {
   cache.set(key, { at: Date.now(), body });
 }
 
+/** Per-IP limits for one tool family. The single-domain tools share the default bucket. */
+export type ToolLimits = { scope: string; perMinute: number; perDay: number };
+const DEFAULT_LIMITS: ToolLimits = { scope: "tools", perMinute: PER_MINUTE, perDay: PER_DAY };
+
+/** Reuse a recent result for `key` (same in-memory cache as the tools), else run `fn` and keep it if `keep` says so. */
+export async function remembered<T>(key: string, ttlMs: number, fn: () => Promise<T>, keep: (v: T) => boolean = () => true): Promise<T> {
+  const hit = cached(key, ttlMs);
+  if (hit !== undefined) return hit as T;
+  const v = await fn();
+  if (keep(v)) remember(key, v);
+  return v;
+}
+
 /**
  * Shared handler for /api/tools/*: validate the target, rate-limit per IP, then serve a brief
  * in-memory cache (and let the CDN cache the reply for the same TTL) before running the check.
@@ -43,6 +56,7 @@ export async function runTool(
   tool: string,
   ttlSec: number,
   check: (t: ToolTarget) => Promise<Record<string, unknown>>,
+  limits: ToolLimits = DEFAULT_LIMITS,
 ) {
   const q = new URL(req.url).searchParams.get("q");
   let target: ToolTarget;
@@ -54,8 +68,8 @@ export async function runTool(
   }
   const ip = clientIp(req);
   const limited = limiter.hit([
-    { key: `tools:min:${ip}`, limit: PER_MINUTE, windowMs: MINUTE },
-    { key: `tools:day:${ip}`, limit: PER_DAY, windowMs: 24 * HOUR },
+    { key: `${limits.scope}:min:${ip}`, limit: limits.perMinute, windowMs: MINUTE },
+    { key: `${limits.scope}:day:${ip}`, limit: limits.perDay, windowMs: 24 * HOUR },
     { key: "tools:all", limit: ALL_PER_MINUTE, windowMs: MINUTE },
   ]);
   if (!limited.ok) {

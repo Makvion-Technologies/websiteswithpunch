@@ -38,7 +38,7 @@ export const domainFeature = {
     {
       h: "Built for people who look after other people's domains",
       p: [
-        "Freelancers and agencies often inherit domains registered by clients years ago, scattered across registrars. Add each client site once and the dashboard keeps every renewal date in one list, beside the uptime and SSL status you already watch. To look up a single domain without an account, use the free domain expiry checker, which also shows the registrar of record.",
+        "Freelancers and agencies often inherit domains registered by clients years ago, scattered across registrars. Add each client site once and the dashboard keeps every renewal date in one list, beside the uptime and SSL status you already watch. To look up a single domain without an account, use the free domain expiry checker, which also shows the registrar of record, or paste up to 20 client domains into the [bulk SSL and domain expiry checker](/tools/bulk-ssl-domain-checker).",
       ],
     },
     {

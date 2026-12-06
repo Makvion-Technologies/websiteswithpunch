@@ -15,7 +15,7 @@ export const sslChecker = {
       h: "What this SSL checker does",
       p: [
         "The checker opens a TLS connection to the domain on port 443, the same handshake a browser performs, and reads the certificate the server presents. It does not load the page or send any data to the site. The result shows the certificate's notAfter date (when it expires), the number of whole days left, the certificate authority that issued it, the date it became valid, the DNS names listed in its Subject Alternative Name field and the TLS version that was negotiated.",
-        "It also tells you whether a browser would trust the certificate. A certificate can still be inside its validity dates and fail anyway: if it doesn't list the hostname you typed, if it's self-signed, or if the server forgets to send the intermediate certificate, visitors get a full-page warning instead of your site. An expired certificate is a common reason a site looks down in the browser; confirm it here, then use the [website down checker](/tools/website-down-checker) if you still can't load the page.",
+        "It also tells you whether a browser would trust the certificate. A certificate can still be inside its validity dates and fail anyway: if it doesn't list the hostname you typed, if it's self-signed, or if the server forgets to send the intermediate certificate, visitors get a full-page warning instead of your site. An expired certificate is a common reason a site looks down in the browser; confirm it here, then use the [website down checker](/tools/website-down-checker) if you still can't load the page. Looking after several sites? The [bulk SSL and domain expiry checker](/tools/bulk-ssl-domain-checker) checks up to 20 at once.",
       ],
     },
     {

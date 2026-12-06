@@ -4,6 +4,7 @@ import { StageChip, ToolStage } from "@/components/tools/ToolStage";
 import { ToolSwitcher } from "@/components/tools/ToolSwitcher";
 import type { ToolKind } from "@/components/tools/ToolResult";
 import { SplitLayout } from "@/components/layout/SplitLayout";
+import { TOOL_PROSE } from "@/components/layout/frame";
 import { ToolRail } from "@/components/layout/ToolRail";
 import { SITE_NAME, SITE_URL } from "@/lib/site-config";
 import { Article } from "./Article";
@@ -59,11 +60,11 @@ export function ToolPage({ content: c, kind, crumb, label, placeholder, button }
       <ToolStage className="mt-3" icon={<Icon className="h-4 w-4" />} title={crumb} badge={<StageChip>Free · no signup</StageChip>}>
         <ToolForm kind={kind} label={label} placeholder={placeholder} button={button} />
       </ToolStage>
-      <p className="mt-16 text-base leading-relaxed text-muted sm:text-lg">{c.intro}</p>
-      <div className={`mt-12 ${BELOW}`}>
+      <p className={`mt-16 text-base leading-relaxed text-muted sm:text-lg ${TOOL_PROSE}`}>{c.intro}</p>
+      <div className={`mt-12 ${BELOW} ${TOOL_PROSE}`}>
         <Article sections={c.sections} />
       </div>
-      <div className={`mt-16 ${BELOW}`}>
+      <div className={`mt-16 ${BELOW} ${TOOL_PROSE}`}>
         <FaqBlock faqs={c.faqs} />
       </div>
     </SplitLayout>

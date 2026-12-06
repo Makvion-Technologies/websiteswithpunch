@@ -30,6 +30,7 @@ const columns: { title: string; links: FooterLink[] }[] = [
       { label: "Website down checker", href: "/tools/website-down-checker" },
       { label: "SSL checker", href: "/tools/ssl-checker" },
       { label: "Domain expiry checker", href: "/tools/domain-expiry-checker" },
+      { label: "Bulk SSL & domain checker", href: "/tools/bulk-ssl-domain-checker" },
       { label: "Is a site down?", href: "/is-down" },
       { label: "Uptime calculator", href: "/tools/uptime-calculator" },
       { label: "All free tools", href: "/tools" },
