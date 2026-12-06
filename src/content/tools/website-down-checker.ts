@@ -53,6 +53,7 @@ export const downChecker = {
       h: "Response time: how fast is fast enough?",
       p: [
         "The time shown covers DNS lookup, connecting, the TLS handshake, any redirects and the server's response for the homepage HTML. It doesn't include images, scripts or rendering, so it isn't a page-speed score. As a rule of thumb, a homepage that answers in under about 500 ms from the same continent feels quick, while several seconds usually means a slow server, a cold start or a heavy page being built on every request. Our server runs in Asia, so sites hosted far away will show some extra network time.",
+        "To turn an uptime target such as 99.9% into minutes of allowed downtime, use the [uptime calculator](/tools/uptime-calculator).",
       ],
     },
   ] satisfies ArticleSection[],

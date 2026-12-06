@@ -105,7 +105,7 @@ test("structured data on every sitemap page: valid JSON, named breadcrumbs, FAQs
 });
 
 test("pages that Search Console flagged emit named breadcrumbs", async () => {
-  for (const p of ["/features", "/tools", "/tools/website-down-checker", "/tools/ssl-checker", "/tools/domain-expiry-checker", "/website-alerts", "/status-pages", "/weekly-reports", "/expiry-calendar", "/uptime-badges", "/ssl-certificate-monitoring", "/domain-expiry-monitoring", "/uptime-monitoring", "/is-down/zomato.com"]) {
+  for (const p of ["/features", "/tools", "/tools/website-down-checker", "/tools/ssl-checker", "/tools/domain-expiry-checker", "/tools/uptime-calculator", "/website-alerts", "/status-pages", "/weekly-reports", "/expiry-calendar", "/uptime-badges", "/ssl-certificate-monitoring", "/domain-expiry-monitoring", "/uptime-monitoring", "/is-down/zomato.com"]) {
     const [file, params] = fileFor(p);
     const { mod } = await loadPage(file, params);
     const html = await renderHtml(createElement(mod.default as never, { params: Promise.resolve(params) } as never));
@@ -168,7 +168,7 @@ test("striking-distance posts: FAQ JSON-LD, comparison table and tool links", as
 test("is-down pages link to the tools, features and pricing in the copy", async () => {
   const { mod } = await loadPage("/is-down/[site]/page", { site: "zomato.com" });
   const html = await renderHtml(createElement(mod.default as never, { params: Promise.resolve({ site: "zomato.com" }) } as never));
-  for (const href of ["/tools/website-down-checker", "/tools/ssl-checker", "/tools/domain-expiry-checker", "/features", "/pricing"]) {
+  for (const href of ["/tools/website-down-checker", "/tools/ssl-checker", "/tools/domain-expiry-checker", "/tools/uptime-calculator", "/features", "/pricing"]) {
     assert.ok(html.includes(`href="${href}"`), `no link to ${href}`);
   }
 });

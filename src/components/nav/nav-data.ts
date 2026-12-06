@@ -36,6 +36,7 @@ export const NAV_MENUS: NavMenu[] = [
       { href: "/tools/ssl-checker", title: "SSL checker", desc: "Issuer, expiry date and browser trust for any domain.", icon: "lock" },
       { href: "/tools/domain-expiry-checker", title: "Domain expiry checker", desc: "Registrar and expiry date, read live over RDAP.", icon: "globe" },
       { href: "/is-down", title: "Is it down?", desc: "Live checks for 160+ popular sites, by category.", icon: "link" },
+      { href: "/tools/uptime-calculator", title: "Uptime calculator", desc: "See how much downtime 99.9% or any SLA allows.", icon: "chart" },
     ],
     footer: { href: "/tools", label: "All free tools" },
   },
