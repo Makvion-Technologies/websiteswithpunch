@@ -37,7 +37,7 @@ export default async function OverviewPage(props: { searchParams: Promise<Search
       <PageHeader
         title="Overview"
         description={`Welcome back${user.name ? `, ${user.name.split(" ")[0]}` : ""}. Here's what needs you today.`}
-        actions={<DashboardAddSiteButton atLimit={atLimit} pickUpPending />}
+        actions={<DashboardAddSiteButton atLimit={atLimit} />}
       />
       {searchParams.checkout && (
         <CheckoutReturn outcome={searchParams.checkout} subscriptionId={searchParams.subscription_id} status={searchParams.status} plan={plan} blocks={user.sitePackCount ?? 0} />

@@ -50,7 +50,7 @@ for (const p of pages) {
     const text = visibleText(html);
     assert.ok(text.includes(`Last checked: ${CHECKED}`), "needs the Last checked line");
     assert.match(text, /can change\. Check the linked sources/, "needs the neutral disclaimer");
-    assert.ok(html.includes('href="/signup?plan=starter"'), "needs the Starter trial CTA");
+    assert.ok(/href="\/signup\?plan=starter(?:&|&amp;)from=compare"/.test(html), "needs the Starter trial CTA");
     assert.ok(html.includes('href="/pricing"'), "needs the See pricing link");
     assert.ok(!/mailto:/i.test(html), "no mailto links");
     assert.ok(!/mardav|website health|jadaun/i.test(text), "no founder voice and no old brand name");

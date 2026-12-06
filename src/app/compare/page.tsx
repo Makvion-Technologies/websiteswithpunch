@@ -15,7 +15,7 @@ import { pageMeta } from "@/lib/seo-meta";
 export const metadata = pageMeta({ ...c, og: "compare" });
 export const dynamic = "force-static";
 
-const START_HREF = "/signup?plan=starter";
+const START_HREF = "/signup?plan=starter&from=compare";
 const H2 = "font-display text-2xl font-medium tracking-tight text-ink sm:text-[1.7rem]";
 
 export default function ComparePage() {

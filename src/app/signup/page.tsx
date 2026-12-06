@@ -7,7 +7,8 @@ import { parseInterval } from "@/lib/billing-interval";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { SignupForm } from "./signup-form";
 import { PendingSiteNote } from "./PendingSiteNote";
-import { cleanSiteParam } from "@/lib/signup-link";
+import { cleanSiteParam, toolDashboardHref } from "@/lib/signup-link";
+import { parseToolFrom } from "@/lib/tool-from";
 import { TrackView } from "@/components/analytics/TrackView";
 
 export const metadata: Metadata = {
@@ -20,15 +21,15 @@ export const metadata: Metadata = {
 
 export default async function SignupPage(
   props: {
-    searchParams: Promise<{ plan?: string; sites?: string; interval?: string; canceled?: string; site?: string }>;
+    searchParams: Promise<{ plan?: string; sites?: string; interval?: string; canceled?: string; site?: string; from?: string }>;
   }
 ) {
   const searchParams = await props.searchParams;
   const session = await getSession();
-  if (session?.user) redirect("/dashboard");
-
   const initialChoice = parseChoice(searchParams.plan, searchParams.sites);
   const site = cleanSiteParam(searchParams.site);
+  const from = parseToolFrom(searchParams.from);
+  if (session?.user) redirect(from ? toolDashboardHref(from, site) : "/dashboard");
 
   return (
     <AuthShell>
@@ -39,6 +40,7 @@ export default async function SignupPage(
         initialInterval={parseInterval(searchParams.interval)}
         canceled={searchParams.canceled === "1"}
         site={site}
+        from={from}
       />
     </AuthShell>
   );

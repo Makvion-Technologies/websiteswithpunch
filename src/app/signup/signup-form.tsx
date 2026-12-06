@@ -27,12 +27,15 @@ export function SignupForm({
   initialInterval = "month",
   canceled = false,
   site = null,
+  from: fromTool = null,
 }: {
   initialChoice?: PlanChoice;
   initialInterval?: BillingInterval;
   canceled?: boolean;
   /** A checked site carried from a tool (?site=): kept through verification and checkout, then added. */
   site?: string | null;
+  /** Tool origin (`from=ssl` etc), carried through verify and checkout. */
+  from?: string | null;
 }) {
   const router = useRouter();
   const [name, setName] = useState("");
@@ -89,6 +92,7 @@ export function SignupForm({
       track("signup_complete", { plan: choice.id, from_check: site ? "yes" : "no" });
       const next = new URLSearchParams(choiceQuery(choice, interval));
       if (site) next.set("site", site);
+      if (fromTool) next.set("from", fromTool);
       window.location.replace(`/verify-email?${next.toString()}`);
     } catch {
       setErrors({ form: "Network error. Check your connection and try again." });

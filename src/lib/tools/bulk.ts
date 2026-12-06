@@ -73,6 +73,7 @@ export function bulkSignupHref(n: number, firstHost?: string | null): string {
   const q = new URLSearchParams({ plan: planForSites(n) });
   const host = firstHost ? cleanSiteParam(firstHost) : null;
   if (host) q.set("site", host);
+  q.set("from", "bulk");
   return `/signup?${q.toString()}`;
 }
 

@@ -117,6 +117,7 @@ export async function POST(req: Request) {
         error: `You're already monitoring ${hostKey}.`,
         code: "DUPLICATE_SITE",
         hostKey,
+        siteId: existing.id,
       },
       { status: 409 },
     );
@@ -157,11 +158,16 @@ export async function POST(req: Request) {
     const code =
       typeof err === "object" && err && "code" in err ? (err as { code?: string }).code : undefined;
     if (code === "P2002") {
+      const again = findSiteByHostKey(
+        await prisma.site.findMany({ where: { userId: user.id }, select: { id: true, url: true, locked: true } }),
+        hostKey,
+      );
       return NextResponse.json(
         {
           error: `You're already monitoring ${hostKey}.`,
           code: "DUPLICATE_SITE",
           hostKey,
+          siteId: again?.id,
         },
         { status: 409 },
       );
