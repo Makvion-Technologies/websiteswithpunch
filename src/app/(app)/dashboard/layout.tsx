@@ -5,6 +5,7 @@ import { after } from "next/server";
 import { recordSessionStart, SESSION_COOKIE } from "@/lib/activity/record";
 import { NO_INDEX } from "@/lib/site-config";
 import { getSession } from "@/lib/auth";
+import { PendingSitePickup } from "@/components/PendingSitePickup";
 
 export const metadata: Metadata = { robots: NO_INDEX };
 
@@ -23,5 +24,5 @@ export default async function DashboardLayout({ children }: { children: React.Re
     const id = session.user.id;
     after(() => recordSessionStart(id, h, "session").catch((e) => console.warn("[activity] session record failed", e)));
   }
-  return children;
+  return <PendingSitePickup>{children}</PendingSitePickup>;
 }

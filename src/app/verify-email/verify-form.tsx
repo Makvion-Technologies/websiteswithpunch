@@ -7,8 +7,9 @@ import { SubmitButton, authLink } from "@/components/auth/fields";
 import { CODE_LENGTH, CodeInput } from "@/components/auth/CodeInput";
 import type { BillingInterval } from "@/lib/billing-interval";
 import { track } from "@/lib/analytics/track";
-import { rememberPendingSite } from "@/lib/pending-site";
+import { rememberPendingSite, rememberToolFrom, withCheckoutFrom } from "@/lib/pending-site";
 import { checkoutBody, hasTrial, type PlanChoice } from "@/lib/plan-choice";
+import type { ToolFrom } from "@/lib/tool-from";
 
 const empty = () => Array<string>(CODE_LENGTH).fill("");
 
@@ -19,6 +20,7 @@ export function VerifyForm({
   choice,
   interval,
   site = null,
+  from: fromTool = null,
 }: {
   masked: string;
   initialCooldown: number;
@@ -27,6 +29,7 @@ export function VerifyForm({
   interval: BillingInterval;
   /** Site checked before signup (?site=): re-kept here in case storage was cleared, then added after checkout. */
   site?: string | null;
+  from?: ToolFrom | null;
 }) {
   const { update } = useSession();
   const [digits, setDigits] = useState(empty);
@@ -41,7 +44,8 @@ export function VerifyForm({
 
   useEffect(() => {
     if (site) rememberPendingSite({ name: site, url: `https://${site}` });
-  }, [site]);
+    if (fromTool) rememberToolFrom(fromTool);
+  }, [site, fromTool]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -56,7 +60,7 @@ export function VerifyForm({
       const res = await fetch("/api/billing/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(checkoutBody(choice, interval)),
+        body: JSON.stringify(withCheckoutFrom({ ...checkoutBody(choice, interval), ...(fromTool ? { from: fromTool } : {}) })),
       }).catch(() => null);
       const data = res ? await res.json().catch(() => ({})) : {};
       if (data?.url) {

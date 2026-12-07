@@ -85,7 +85,7 @@ export default async function MonitorsPage(
         }
         actions={
           <>
-            <DashboardAddSiteButton atLimit={atLimit} pickUpPending />
+            <DashboardAddSiteButton atLimit={atLimit} />
             <DashboardPackCta plan={plan} sitePackCount={packCount} />
           </>
         }

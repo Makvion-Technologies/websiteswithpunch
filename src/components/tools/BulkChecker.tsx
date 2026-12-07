@@ -10,7 +10,8 @@ import { METER_FILL, METER_TEXT, METER_VARS, meterStyle } from "@/components/exp
 import { Sk } from "@/components/skeleton/Sk";
 import { track } from "@/lib/analytics/track";
 import { FAST_CHECKS } from "@/lib/monitor/config";
-import { rememberPendingSite, rememberPendingSites } from "@/lib/pending-site";
+import { rememberPendingSite, rememberPendingSites, rememberToolFrom } from "@/lib/pending-site";
+import { toolDashboardHref } from "@/lib/signup-link";
 import { isAutomatedBrowser, queryFromSearch, sharedToolGet } from "@/lib/tools/auto-check";
 import {
   BULK_CONCURRENCY,
@@ -243,6 +244,7 @@ function BulkResults({
   }
 
   function rememberList() {
+    rememberToolFrom("bulk");
     if (!hosts.length) return;
     rememberPendingSite({ name: hosts[0], url: `https://${hosts[0]}` });
     rememberPendingSites(hosts.map((h) => ({ name: h, url: `https://${h}` })));
@@ -447,6 +449,7 @@ function BulkOffer({ rows, surface }: { rows: BulkRow[]; surface: Surface }) {
   const remember = () => {
     rememberPendingSite({ name: hosts[0], url: `https://${hosts[0]}` });
     rememberPendingSites(hosts.map((h) => ({ name: h, url: `https://${h}` })));
+    rememberToolFrom("bulk");
   };
   const label = signedIn
     ? n === 1 ? "Add it to my dashboard" : `Add all ${n} to my dashboard`
@@ -457,7 +460,7 @@ function BulkOffer({ rows, surface }: { rows: BulkRow[]; surface: Surface }) {
       <p className="mt-1 text-sm leading-relaxed text-muted">{cta.body}</p>
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
         <TrackLink
-          href={signedIn ? "/dashboard" : bulkSignupHref(n, hosts[0])}
+          href={signedIn ? toolDashboardHref("bulk") : bulkSignupHref(n, hosts[0])}
           source={`${surface}-bulk`}
           onClick={remember}
           className="inline-flex min-h-10 w-full items-center justify-center bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-hover sm:w-auto"
