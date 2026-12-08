@@ -1,6 +1,7 @@
 import { FAST_CHECKS } from "@/lib/monitor/config";
 import { THRESHOLDS } from "@/lib/alerts/plan";
 import type { ToolKind } from "@/components/tools/ToolResult";
+import { asVerdict } from "@/lib/tools/diagnosis";
 
 /**
  * The offer under a tool result, written from the result itself. Pure, so the wording is unit
@@ -106,7 +107,19 @@ export function resultCta(kind: ToolKind, d: Data, fast: boolean = FAST_CHECKS):
         : "We check once a day and email you when it goes down, and again when it's back. Not real-time.",
     };
   }
-  const unreachable = d.status === "error" || !d.ok;
+  const verdict = asVerdict(d.verdict);
+  if (verdict?.state === "up") {
+    return {
+      tone: "calm",
+      title: `${name} is up right now.`,
+      body: verdict.notes.length
+        ? "We email you when it goes down, and again when it's back, and before its SSL certificate or domain expires."
+        : fast
+          ? "We check every minute and email you when it goes down, and again when it's back."
+          : "We check once a day and email you when it goes down, and again when it's back. Not real-time.",
+    };
+  }
+  const unreachable = verdict ? verdict.state === "down" && !d.statusCode : d.status === "error" || !d.ok;
   return {
     tone: "red",
     title: unreachable ? `${name} isn't loading for visitors right now.` : `${name} is down right now.`,

@@ -1,7 +1,8 @@
 import dns from "node:dns";
 import net from "node:net";
 import tls from "node:tls";
-import { isBlockedIp } from "@/lib/net-guard";
+import https from "node:https";
+import { guardedLookup, isBlockedIp } from "@/lib/net-guard";
 import { probeOnce } from "@/lib/safe-request";
 import { diagnosisFor, httpStatusDiagnosis, type DiagCode, type DiagFacts, type Diagnosis } from "./diagnosis";
 
@@ -35,6 +36,16 @@ export type Probes = {
   resolve(host: string): Promise<ResolveResult>;
   tls(ip: string, host: string, timeoutMs: number): Promise<TlsProbe>;
   http(host: string, timeoutMs: number): Promise<HttpProbe>;
+  /** HTTPS GET on 443 that accepts any certificate, to see whether the server answers over HTTPS at all. */
+  https?(host: string, timeoutMs: number): Promise<HttpProbe>;
+};
+
+export type HostDiagnosis = {
+  diagnosis: Diagnosis;
+  /** Plain HTTP status on port 80 (null: not probed or no answer). */
+  httpStatus: number | null;
+  /** HTTPS status on port 443 ignoring certificate trust (null: not probed or no answer). */
+  httpsStatus: number | null;
 };
 
 const DNS_TIMEOUT_MS = 2500;
@@ -190,7 +201,28 @@ async function defaultHttp(host: string, timeoutMs: number): Promise<HttpProbe> 
   }
 }
 
-export const defaultProbes: Probes = { resolve: defaultResolve, tls: defaultTls, http: defaultHttp };
+/** One HTTPS request that ignores certificate problems: did the server answer with an HTTP status? */
+function httpsAnswer(host: string, timeoutMs: number): Promise<HttpProbe> {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (r: HttpProbe) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      req.destroy();
+      resolve(r);
+    };
+    const req = https.request(
+      { host, port: 443, path: "/", method: "GET", servername: net.isIP(host) ? undefined : host, rejectUnauthorized: false, agent: false, lookup: guardedLookup as never, headers: { "User-Agent": UA, Connection: "close" } },
+      (res) => finish({ status: res.statusCode ?? 0 }),
+    );
+    const timer = setTimeout(() => finish({ error: "timeout" }), timeoutMs);
+    req.on("error", (err: NodeJS.ErrnoException) => finish({ error: err.code === "ECONNREFUSED" ? "refused" : err.code === "ECONNRESET" ? "reset" : "other" }));
+    req.end();
+  });
+}
+
+export const defaultProbes: Probes = { resolve: defaultResolve, tls: defaultTls, http: defaultHttp, https: httpsAnswer };
 
 /* ---------- Diagnosis ---------- */
 
@@ -245,11 +277,35 @@ const RANK: Record<TlsProbe["kind"], number> = {
   ok: 0, handshake_closed: 1, plain_http: 1, protocol: 1, handshake: 1, handshake_timeout: 1, refused: 2, timeout: 3, unreachable: 4,
 };
 
+/** One sentence of the UA string, shared with the monitor's requests. */
+const UA = "WebsitesWithPunch-Monitor/1.0 (+https://www.websiteswithpunch.com)";
+
 /**
  * Explain a failed load of `host`. `firstError` is what the plain request reported (e.g.
  * "Connection reset"), used when DNS, TCP and TLS all look fine and the failure is in HTTP.
  */
+/**
+ * Explain a failed load of `host`, plus what plain HTTP (port 80) and HTTPS (port 443, any
+ * certificate accepted) answered, so the down checker can tell "up with an SSL problem" from down.
+ */
+export async function diagnoseHostWithAnswers(host: string, firstError: string | null = null, probes: Probes = defaultProbes): Promise<HostDiagnosis> {
+  const [diagnosis, http, secure] = await Promise.all([
+    diagnoseHostInner(host, firstError, probes),
+    probes.http(host, CONNECT_TIMEOUT_MS).catch((): HttpProbe => ({ error: "other" })),
+    probes.https ? probes.https(host, CONNECT_TIMEOUT_MS).catch((): HttpProbe => ({ error: "other" })) : Promise.resolve<HttpProbe>({ error: "other" }),
+  ]);
+  return {
+    diagnosis,
+    httpStatus: "status" in http ? http.status : null,
+    httpsStatus: "status" in secure ? secure.status : null,
+  };
+}
+
 export async function diagnoseHost(host: string, firstError: string | null = null, probes: Probes = defaultProbes): Promise<Diagnosis> {
+  return diagnoseHostInner(host, firstError, probes);
+}
+
+async function diagnoseHostInner(host: string, firstError: string | null, probes: Probes): Promise<Diagnosis> {
   const dnsRes = await probes.resolve(host);
   if (!dnsRes.ok) {
     const code: DiagCode =

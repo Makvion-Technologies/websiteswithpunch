@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { classifyTlsError, diagnoseHost, type HttpProbe, type Probes, type ResolveResult, type TlsProbe } from "../src/lib/tools/diagnose";
-import { diagnosisFor, diagnosisLine, certDate, asDiagnosis, type DiagCode } from "../src/lib/tools/diagnosis";
+import { diagnosisFor, diagnosisLine, certDate, asDiagnosis, downToolVerdict, uptimeSteps, asVerdict, type DiagCode } from "../src/lib/tools/diagnosis";
 
 const OK_DNS: ResolveResult = { ok: true, ips: ["35.165.9.77", "34.218.25.235"], cname: "v2.spgo.io." };
 const GOOD_CERT: Extract<TlsProbe, { kind: "ok" }> = { kind: "ok", authError: null, validFrom: "2026-01-01T00:00:00.000Z", expiresAt: "2027-01-01T00:00:00.000Z", altNames: ["site.test"], issuer: "Let's Encrypt", protocol: "TLSv1.3" };
@@ -105,7 +105,7 @@ test("classifyTlsError maps socket errors", () => {
   assert.deepEqual(hs, { kind: "handshake", reason: "ssl/tls alert handshake failure" });
 });
 
-test("every diagnosis blames the site, never our checker, and has a fix", () => {
+test("every diagnosis states the reason plainly, with no blame or reassurance about our checker, and has a fix", () => {
   const codes: DiagCode[] = [
     "blocked", "dns_nxdomain", "dns_no_address", "dns_servfail", "dns_timeout", "ipv6_only", "tcp_refused", "tcp_timeout",
     "host_unreachable", "no_ssl", "https_blocked", "ssl_expired", "ssl_not_yet_valid", "ssl_self_signed", "ssl_hostname_mismatch",
@@ -116,13 +116,52 @@ test("every diagnosis blames the site, never our checker, and has a fix", () => 
     const d = diagnosisFor(code, { host: "site.test", ips: ["1.2.3.4"], expiresAt: "2026-03-03T00:00:00Z", statusCode: code === "http_4xx" ? 404 : 503 });
     assert.ok(d.headline && d.summary && d.fix && d.steps.length === 4, code);
     assert.doesNotMatch(d.headline, /unreachable/i, code);
+    assert.doesNotMatch(`${d.headline} ${d.summary} ${d.detail}`, /site's side|our checker|Our checker|not our/i, code);
     assert.match(d.fix, /\S/);
-    // Only these admit a limit of our checker; every other reason says it is on the site's side.
-    if (!["dns_timeout", "ipv6_only", "blocked"].includes(code)) {
-      assert.match(d.summary, /site's side|site, not our checker|problem is on/i, code);
-      assert.doesNotMatch(d.summary, /unreachable|couldn't load|couldn't reach|our server/i, code);
-    }
   }
+  const noSsl = diagnosisFor("no_ssl", { host: "track.babaroni.fr", ips: ["54.212.90.179", "1.1.1.1", "8.8.8.8"] });
+  assert.equal(noSsl.summary, "track.babaroni.fr resolves to 54.212.90.179 (+2 more), but it has no working SSL certificate, so HTTPS fails.");
+});
+
+test("down checker verdict: up when the server answers, with amber notes for SSL problems and 4xx", () => {
+  const noSsl = diagnosisFor("no_ssl", { host: "track.babaroni.fr", ips: ["54.212.90.179"], httpStatus: 404 });
+  // track.babaroni.fr: HTTPS handshake closed with no certificate, plain HTTP answers 404.
+  const v = downToolVerdict({ host: "track.babaroni.fr", httpsStatus: null, result: "error", diagnosis: noSsl, httpStatus: 404 });
+  assert.equal(v.state, "up");
+  assert.deepEqual(v.notes.map((n) => n.text), ["HTTPS isn't working: no SSL certificate", "The page returned HTTP 404"]);
+  assert.equal(v.answeredVia, "http");
+  assert.ok(v.notes[0].fix);
+  const steps = uptimeSteps(noSsl, "up");
+  assert.equal(steps.find((x) => x.label === "SSL certificate")?.ok, "warn");
+
+  // Same SSL failure but nothing answers on port 80 either: down.
+  const none = downToolVerdict({ host: "x.test", httpsStatus: null, result: "error", diagnosis: noSsl, httpStatus: null });
+  assert.equal(none.state, "down");
+
+  // Expired certificate, but HTTPS still answers with 200 when the certificate is ignored: up + note.
+  const expired = diagnosisFor("ssl_expired", { host: "x.test", expiresAt: "2026-03-03T00:00:00Z" });
+  const e = downToolVerdict({ host: "x.test", httpsStatus: null, result: "error", diagnosis: expired, httpStatus: null, httpsAnswer: 200 });
+  assert.equal(e.state, "up");
+  assert.equal(e.notes[0].text, "HTTPS isn't trusted: SSL certificate expired on 3 Mar 2026");
+  assert.equal(e.answeredVia, "https");
+
+  // HTTPS answered 404: up with a page note. 503: down.
+  assert.equal(downToolVerdict({ host: "x.test", httpsStatus: 404, result: "down", diagnosis: diagnosisFor("http_4xx", { host: "x.test", statusCode: 404 }) }).state, "up");
+  const d503 = downToolVerdict({ host: "x.test", httpsStatus: 503, result: "down", diagnosis: diagnosisFor("http_5xx", { host: "x.test", statusCode: 503 }) });
+  assert.equal(d503.state, "down");
+  assert.equal(d503.reason?.headline, "Server error (HTTP 503)");
+
+  // Plain HTTP answers 503 only: down.
+  assert.equal(downToolVerdict({ host: "x.test", httpsStatus: null, result: "error", diagnosis: noSsl, httpStatus: 503 }).state, "down");
+
+  // Nothing answers: DNS failure, refused, timeout, closed.
+  for (const code of ["dns_nxdomain", "tcp_refused", "tcp_timeout", "empty_reply", "redirect_loop"] as DiagCode[]) {
+    assert.equal(downToolVerdict({ host: "x.test", httpsStatus: null, result: "error", diagnosis: diagnosisFor(code, { host: "x.test" }) }).state, "down", code);
+  }
+  // Healthy.
+  assert.deepEqual(downToolVerdict({ host: "x.test", httpsStatus: 200, result: "up", diagnosis: null }).state, "up");
+  assert.deepEqual(asVerdict(JSON.parse(JSON.stringify(v))), v);
+  assert.equal(asVerdict({ state: "maybe" }), null);
 });
 
 test("helpers: date, one-line text, reading a diagnosis back", () => {
