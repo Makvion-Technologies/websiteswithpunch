@@ -1,6 +1,6 @@
 import { remembered, runTool, type ToolLimits } from "@/lib/tools/guard";
 import { domainFacts } from "@/lib/tools/domain-lookup";
-import { lookupSsl } from "@/lib/tools/ssl-lookup";
+import { lookupSslDiagnosed } from "@/lib/tools/ssl-lookup";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,7 +22,7 @@ export function GET(req: Request) {
     600,
     async (t) => {
       const [ssl, reg] = await Promise.all([
-        lookupSsl(t.host),
+        lookupSslDiagnosed(t.host),
         // Subdomains of one domain share a registration: look it up once per hour.
         remembered(`rdap:${t.domain}`, HOUR_MS, () => domainFacts(t.domain), (v) => v.ok),
       ]);

@@ -3,6 +3,8 @@ import tls from "node:tls";
 import { guardedLookup, isBlockedIp } from "@/lib/net-guard";
 import { describeRequestError } from "@/lib/safe-request";
 import { friendlyNetError } from "./messages";
+import { diagnoseCertificate, diagnoseHost } from "./diagnose";
+import type { Diagnosis } from "./diagnosis";
 
 /** Certificate facts read from one TLS handshake. Shared by the free SSL checker and site checks. */
 export type SslDetails = {
@@ -14,6 +16,8 @@ export type SslDetails = {
   daysLeft: number | null;
   trusted: boolean;
   trustError: string | null;
+  /** Node's verification code when the certificate is not trusted (e.g. CERT_HAS_EXPIRED). */
+  authCode: string | null;
   protocol: string | null;
   altNames: string[];
   serialNumber: string | null;
@@ -23,7 +27,7 @@ export type SslDetails = {
 
 const empty = (error: string): SslDetails => ({
   ok: false, issuer: null, subject: null, validFrom: null, expiresAt: null, daysLeft: null,
-  trusted: false, trustError: null, protocol: null, altNames: [], serialNumber: null,
+  trusted: false, trustError: null, authCode: null, protocol: null, altNames: [], serialNumber: null,
   fingerprint256: null, error,
 });
 
@@ -75,6 +79,7 @@ export function readCertificate(host: string, port = 443, friendly = true): Prom
         daysLeft: Math.floor((expires.getTime() - Date.now()) / 86_400_000),
         trusted: !authError,
         trustError: authError ? TRUST_MESSAGES[authError] ?? "Browsers won't trust this certificate." : null,
+        authCode: authError,
         protocol,
         altNames,
         serialNumber: cert.serialNumber || null,
@@ -97,4 +102,26 @@ export function readCertificate(host: string, port = 443, friendly = true): Prom
 export function lookupSsl(host: string): Promise<SslDetails> {
   if (net.isIP(host)) return Promise.resolve(empty("Enter a domain name, not an IP address."));
   return readCertificate(host);
+}
+
+export type SslLookup = SslDetails & { diagnosis: Diagnosis | null };
+
+/**
+ * The SSL checker's answer plus a diagnosis: why the certificate can't be read (no certificate,
+ * DNS or connection problem, handshake failure) or why a presented one is rejected (expired,
+ * wrong name, self-signed, incomplete chain). Failures name the site's problem, never "unreachable".
+ */
+export async function lookupSslDiagnosed(host: string): Promise<SslLookup> {
+  const d = await lookupSsl(host);
+  if (d.ok) {
+    const diagnosis = diagnoseCertificate(host, d.authCode, {
+      validFrom: d.validFrom, expiresAt: d.expiresAt, altNames: d.altNames, issuer: d.issuer,
+    });
+    return { ...d, diagnosis };
+  }
+  if (net.isIP(host)) return { ...d, diagnosis: null };
+  const diagnosis = await diagnoseHost(host, null);
+  // The HTTP stage is not this tool's business: keep the plain reason when TLS itself looked fine.
+  if (diagnosis.stage === "http") return { ...d, diagnosis: null };
+  return { ...d, error: diagnosis.headline, diagnosis };
 }

@@ -67,14 +67,14 @@ test("down checker: honest cadence wording, never 'instant'", () => {
   }
 });
 
-test("down checker: down is red; unreachable says so", () => {
+test("down checker: down is red; a site that fails to load says so", () => {
   const down = resultCta("down", { ok: true, host: "example.com", status: "down" }, false)!;
   assert.equal(down.tone, "red");
   assert.equal(down.title, "example.com is down right now.");
   assert.match(down.body, /back up, and the next time it goes down/);
   const err = resultCta("down", { ok: false, host: "example.com", status: "error" }, true)!;
   assert.equal(err.tone, "red");
-  assert.equal(err.title, "We couldn't reach example.com right now.");
+  assert.equal(err.title, "example.com isn't loading for visitors right now.");
 });
 
 test("auto-add outcomes: added, already there, or open the form", () => {
