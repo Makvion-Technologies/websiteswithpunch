@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { asDiagnosis, type Diagnosis } from "@/lib/tools/diagnosis";
+import { asDiagnosis, asVerdict, uptimeSteps, type Diagnosis, type DiagStep, type UptimeNote } from "@/lib/tools/diagnosis";
 import { ExternalLink } from "./ExternalLink";
 
 type Data = Record<string, unknown>;
@@ -42,17 +42,17 @@ function Rows({ rows }: { rows: [string, ReactNode][] }) {
   );
 }
 
-const STEP_TONE = { true: TONE.ok, false: TONE.bad, null: "text-muted" } as const;
+const STEP_TONE: Record<string, string> = { true: TONE.ok, false: TONE.bad, warn: TONE.warn, null: "text-muted" };
 
-/** The path the checker walked (DNS, connection, SSL, HTTP): shows where it broke and that the checker itself got through. */
-function Steps({ d }: { d: Diagnosis }) {
-  if (!d.steps.length) return null;
+/** The path the checker walked (DNS, connection, SSL, HTTP). */
+function Steps({ steps }: { steps: DiagStep[] }) {
+  if (!steps.length) return null;
   return (
-    <Rows rows={d.steps.map((s): [string, ReactNode] => [
+    <Rows rows={steps.map((s): [string, ReactNode] => [
       s.label,
       <span key={s.label}>
-        <span className={`mr-2 text-xs font-semibold uppercase tracking-wide ${STEP_TONE[String(s.ok) as "true" | "false" | "null"]}`}>
-          {s.ok === true ? "OK" : s.ok === false ? "Failed" : "Skipped"}
+        <span className={`mr-2 text-xs font-semibold uppercase tracking-wide ${STEP_TONE[String(s.ok)] ?? "text-muted"}`}>
+          {s.ok === true ? "OK" : s.ok === false ? "Failed" : s.ok === "warn" ? "Warning" : "Skipped"}
         </span>
         {s.text}
       </span>,
@@ -69,13 +69,13 @@ function Fix({ text }: { text: string }) {
   );
 }
 
-/** A failed check named for what is wrong with the site: headline, who's at fault, the detail, the steps, the fix. */
+/** A failed check named for what is wrong with the site: headline, the reason, the detail, the steps, the fix. */
 function DiagnosisView({ d }: { d: Diagnosis }) {
   return (
     <>
       <Headline tone="bad" big={d.headline} small={d.summary} />
       {d.detail && <p role="alert" className="mt-3 text-sm font-medium text-danger">{d.detail}</p>}
-      <Steps d={d} />
+      <Steps steps={d.steps} />
       <Fix text={d.fix} />
     </>
   );
@@ -135,15 +135,82 @@ export function DomainResultView({ d }: { d: Data }) {
   );
 }
 
+/** Smaller amber notes under an "Up" headline: SSL problems or a 4xx answer, each with its fix. */
+function Notes({ notes }: { notes: UptimeNote[] }) {
+  if (!notes.length) return null;
+  return (
+    <ul className="mt-4 space-y-2">
+      {notes.map((n) => (
+        <li key={n.text} className="border-l-[3px] border-amber-500 bg-amber-50 px-3 py-2 text-sm dark:border-amber-400 dark:bg-amber-400/10">
+          <p className="font-medium text-amber-700 dark:text-amber-300">{n.text}</p>
+          {n.detail && <p className="mt-0.5 text-muted">{n.detail}</p>}
+          {n.fix && (
+            <p className="mt-1 text-ink">
+              <span className="font-semibold">How to fix: </span>
+              {n.fix}
+            </p>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function DownResultView({ d }: { d: Data }) {
   const code = num(d.statusCode);
   const ms = num(d.latencyMs);
   const diag = asDiagnosis(d.diagnosis);
+  const verdict = asVerdict(d.verdict);
+  const checked = date(d.checkedAt) + " " + (str(d.checkedAt) ? new Date(String(d.checkedAt)).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) : "");
+  const answerRows = (): [string, ReactNode][] => [
+    ["Status code", code ? String(code) : "—"],
+    ["Response time", ms !== null ? `${ms} ms` : "—"],
+    ["Final URL", <ExternalLink key="url" url={d.finalUrl} />],
+    ["Checked", checked],
+  ];
+
+  // Uptime verdict from the API: "Up" whenever the server answers (5xx excepted), with amber notes.
+  if (verdict?.state === "up") {
+    if (!verdict.notes.length) {
+      return (
+        <>
+          <Headline tone="ok" big="It's up" small={`${String(d.host)} answered our request.`} />
+          <Rows rows={answerRows()} />
+        </>
+      );
+    }
+    return (
+      <>
+        <Headline tone="ok" big="Up" small={`${String(d.host)} answered over ${verdict.answeredVia === "https" ? "HTTPS" : "plain HTTP"}.`} />
+        <Notes notes={verdict.notes} />
+        {diag && <Steps steps={uptimeSteps(diag, "up")} />}
+      </>
+    );
+  }
+  if (verdict?.state === "down") {
+    const reason = verdict.reason ?? diag;
+    return (
+      <>
+        <Headline tone="bad" big="Down" small={reason?.summary ?? `${String(d.host)} didn't answer.`} />
+        {reason && (
+          <>
+            <p role="alert" className="mt-3 text-sm font-medium text-danger">
+              {reason.headline}
+              {reason.detail && reason.detail !== reason.headline ? `. ${reason.detail}` : ""}
+            </p>
+            <Steps steps={reason.steps} />
+            <Fix text={reason.fix} />
+          </>
+        )}
+      </>
+    );
+  }
+
   if (!d.ok || d.status === "error") {
     if (diag) return <DiagnosisView d={diag} />;
     return (
       <>
-        <Headline tone="bad" big="Site didn't load" small={`${String(d.host)} didn't answer our request. The problem is on the site's side, not our checker.`} />
+        <Headline tone="bad" big="Site didn't load" small={`${String(d.host)} didn't answer the check.`} />
         <p className="mt-3 text-sm font-medium text-danger">{str(d.error) ?? "The request failed."}</p>
       </>
     );

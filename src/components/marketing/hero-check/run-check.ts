@@ -1,4 +1,5 @@
 import { normalizeSiteUrl, SiteUrlError } from "@/lib/url";
+import { asVerdict } from "@/lib/tools/diagnosis";
 
 /** One homepage check, shaped like the dashboard's site record. Unknown values stay null. */
 export type HeroCheck = {
@@ -86,7 +87,9 @@ export async function runCheck(raw: string): Promise<HeroCheck> {
   const s = ok(ssl);
   const m = ok(domain);
   const host = text(d?.host) ?? text(s?.host) ?? q.replace(/^https?:\/\//i, "").split(/[/?#]/)[0].toLowerCase();
-  const status = d?.status === "up" || d?.status === "down" ? d.status : "error";
+  // The down checker's uptime verdict (up when the server answers over HTTPS or plain HTTP).
+  const verdict = asVerdict(d?.verdict);
+  const status = verdict ? verdict.state : d?.status === "up" || d?.status === "down" ? d.status : "error";
   const timedOut = down.status === "rejected" && ctrl.signal.aborted;
   const code = num(d?.statusCode);
 
@@ -101,7 +104,11 @@ export async function runCheck(raw: string): Promise<HeroCheck> {
     statusCode: code,
     sslDaysLeft: s?.ok ? num(s.daysLeft) : null,
     domainDaysLeft: m?.ok ? num(m.daysLeft) : null,
-    message: d
+    message: verdict
+      ? verdict.state === "up"
+        ? verdict.notes.length ? verdict.notes.map((n) => n.text).join(". ") + "." : null
+        : verdict.reason?.summary ?? null
+      : d
       ? text(d.error) ?? (status === "down" && code ? `The site answered with HTTP ${code}.` : null)
       : timedOut
         ? "The check took too long. The site may be down or very slow; try again in a minute."
