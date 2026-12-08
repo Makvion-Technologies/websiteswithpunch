@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { classifyTlsError, diagnoseHost, type HttpProbe, type Probes, type ResolveResult, type TlsProbe } from "../src/lib/tools/diagnose";
+import { splitPlain, withPlain, httpGloss, headlineGloss } from "../src/lib/tools/plain";
+const main = (x: string | undefined) => splitPlain(x ?? "").main;
 import { diagnosisFor, diagnosisLine, certDate, asDiagnosis, downToolVerdict, uptimeSteps, asVerdict, type DiagCode } from "../src/lib/tools/diagnosis";
 
 const OK_DNS: ResolveResult = { ok: true, ips: ["35.165.9.77", "34.218.25.235"], cname: "v2.spgo.io." };
@@ -16,7 +18,7 @@ function probes(p: { dns?: ResolveResult; tls?: TlsProbe | TlsProbe[]; http?: Ht
 const run = (p: Parameters<typeof probes>[0], firstError: string | null = null) => diagnoseHost("site.test", firstError, probes(p));
 
 test("DNS: NXDOMAIN, no address, SERVFAIL, timeout, blocked", async () => {
-  assert.equal((await run({ dns: { ok: false, kind: "nxdomain", cname: null } })).headline, "Domain doesn't exist");
+  assert.equal(main((await run({ dns: { ok: false, kind: "nxdomain", cname: null } })).headline), "Domain doesn't exist");
   assert.equal((await run({ dns: { ok: false, kind: "nodata", cname: null } })).code, "dns_no_address");
   assert.equal((await run({ dns: { ok: false, kind: "nxdomain", cname: "gone.example." } })).code, "dns_no_address");
   assert.equal((await run({ dns: { ok: false, kind: "servfail", cname: null } })).code, "dns_servfail");
@@ -27,7 +29,7 @@ test("DNS: NXDOMAIN, no address, SERVFAIL, timeout, blocked", async () => {
 test("track.babaroni.fr case: handshake closed with no certificate, plain HTTP works", async () => {
   const d = await run({ tls: { kind: "handshake_closed" }, http: { status: 404 } }, "Connection reset");
   assert.equal(d.code, "no_ssl");
-  assert.equal(d.headline, "No SSL certificate");
+  assert.equal(main(d.headline), "No SSL certificate");
   assert.match(d.detail, /closed it during the SSL handshake/);
   assert.match(d.detail, /HTTP 404/);
   assert.match(d.fix, /v2\.spgo\.io/);
@@ -35,8 +37,8 @@ test("track.babaroni.fr case: handshake closed with no certificate, plain HTTP w
 });
 
 test("TCP: refused, timeout, unreachable, IPv6 only", async () => {
-  assert.equal((await run({ tls: { kind: "refused" }, http: { error: "refused" } })).headline, "Server refused the connection");
-  assert.equal((await run({ tls: { kind: "timeout" }, http: { error: "timeout" } })).headline, "Server didn't respond");
+  assert.equal(main((await run({ tls: { kind: "refused" }, http: { error: "refused" } })).headline), "Server refused the connection");
+  assert.equal(main((await run({ tls: { kind: "timeout" }, http: { error: "timeout" } })).headline), "Server didn't respond");
   assert.equal((await run({ tls: { kind: "unreachable" }, http: { error: "other" } })).code, "host_unreachable");
   assert.equal((await run({ dns: { ok: true, ips: ["2606:4700::1"], cname: null }, tls: { kind: "unreachable" }, http: { error: "other" } })).code, "ipv6_only");
 });
@@ -54,9 +56,9 @@ test("port 443 closed or blocked while plain HTTP works means no working SSL", a
 test("TLS: expired, not yet valid, self-signed, wrong name, incomplete chain, untrusted", async () => {
   const bad = (authError: string) => run({ tls: { ...GOOD_CERT, authError, expiresAt: "2026-03-03T10:00:00.000Z" } });
   const expired = await bad("CERT_HAS_EXPIRED");
-  assert.equal(expired.headline, "SSL certificate expired on 3 Mar 2026");
+  assert.equal(main(expired.headline), "SSL certificate expired on 3 Mar 2026");
   assert.equal((await bad("CERT_NOT_YET_VALID")).code, "ssl_not_yet_valid");
-  assert.equal((await bad("DEPTH_ZERO_SELF_SIGNED_CERT")).headline, "Self-signed SSL certificate");
+  assert.equal(main((await bad("DEPTH_ZERO_SELF_SIGNED_CERT")).headline), "Self-signed SSL certificate");
   const mismatch = await bad("ERR_TLS_CERT_ALTNAME_INVALID");
   assert.equal(mismatch.code, "ssl_hostname_mismatch");
   assert.match(mismatch.detail, /site\.test/);
@@ -66,7 +68,7 @@ test("TLS: expired, not yet valid, self-signed, wrong name, incomplete chain, un
 });
 
 test("TLS: protocol too old and other handshake failures", async () => {
-  assert.equal((await run({ tls: { kind: "protocol" } })).headline, "Outdated SSL/TLS version");
+  assert.equal(main((await run({ tls: { kind: "protocol" } })).headline), "Outdated SSL/TLS version");
   const hs = await run({ tls: { kind: "handshake", reason: "handshake failure" } });
   assert.equal(hs.code, "ssl_handshake");
   assert.match(hs.detail, /handshake failure/);
@@ -75,9 +77,9 @@ test("TLS: protocol too old and other handshake failures", async () => {
 });
 
 test("HTTP stage uses the original request error once DNS, TCP and SSL are fine", async () => {
-  assert.equal((await run({}, "HTTP 503")).headline, "Server error (HTTP 503)");
+  assert.equal(main((await run({}, "HTTP 503")).headline), "Server error: HTTP 503");
   assert.equal((await run({}, "HTTP 403")).code, "http_4xx");
-  assert.equal((await run({}, "Too many redirects")).headline, "Redirect loop");
+  assert.equal(main((await run({}, "Too many redirects")).headline), "Redirect loop");
   assert.equal((await run({}, "Connection reset")).code, "empty_reply");
   assert.equal((await run({}, "Timed out")).code, "http_timeout");
   assert.equal((await run({}, "Request failed")).code, "unknown");
@@ -128,7 +130,7 @@ test("down checker verdict: up when the server answers, with amber notes for SSL
   // track.babaroni.fr: HTTPS handshake closed with no certificate, plain HTTP answers 404.
   const v = downToolVerdict({ host: "track.babaroni.fr", httpsStatus: null, result: "error", diagnosis: noSsl, httpStatus: 404 });
   assert.equal(v.state, "up");
-  assert.deepEqual(v.notes.map((n) => n.text), ["HTTPS isn't working: no SSL certificate", "The page returned HTTP 404"]);
+  assert.deepEqual(v.notes.map((n) => n.text), ["HTTPS isn't working: no SSL certificate (visitors will see a \"Not secure\" warning)", "The page returned HTTP 404 (the server is running, but there's no page at this address)"]);
   assert.equal(v.answeredVia, "http");
   assert.ok(v.notes[0].fix);
   const steps = uptimeSteps(noSsl, "up");
@@ -142,14 +144,14 @@ test("down checker verdict: up when the server answers, with amber notes for SSL
   const expired = diagnosisFor("ssl_expired", { host: "x.test", expiresAt: "2026-03-03T00:00:00Z" });
   const e = downToolVerdict({ host: "x.test", httpsStatus: null, result: "error", diagnosis: expired, httpStatus: null, httpsAnswer: 200 });
   assert.equal(e.state, "up");
-  assert.equal(e.notes[0].text, "HTTPS isn't trusted: SSL certificate expired on 3 Mar 2026");
+  assert.equal(e.notes[0].text, "HTTPS isn't trusted: SSL certificate expired on 3 Mar 2026 (browsers will warn that the site isn't secure)");
   assert.equal(e.answeredVia, "https");
 
   // HTTPS answered 404: up with a page note. 503: down.
   assert.equal(downToolVerdict({ host: "x.test", httpsStatus: 404, result: "down", diagnosis: diagnosisFor("http_4xx", { host: "x.test", statusCode: 404 }) }).state, "up");
   const d503 = downToolVerdict({ host: "x.test", httpsStatus: 503, result: "down", diagnosis: diagnosisFor("http_5xx", { host: "x.test", statusCode: 503 }) });
   assert.equal(d503.state, "down");
-  assert.equal(d503.reason?.headline, "Server error (HTTP 503)");
+  assert.equal(main(d503.reason?.headline), "Server error: HTTP 503");
 
   // Plain HTTP answers 503 only: down.
   assert.equal(downToolVerdict({ host: "x.test", httpsStatus: null, result: "error", diagnosis: noSsl, httpStatus: 503 }).state, "down");
@@ -168,7 +170,7 @@ test("helpers: date, one-line text, reading a diagnosis back", () => {
   assert.equal(certDate("2026-03-03T23:59:00Z"), "3 Mar 2026");
   assert.equal(certDate("nope"), null);
   const d = diagnosisFor("no_ssl", { host: "a.test" });
-  assert.match(diagnosisLine(d), /^No SSL certificate\. /);
+  assert.match(diagnosisLine(d), /^No SSL certificate \(visitors will see a "Not secure" warning\)\. /);
   assert.deepEqual(asDiagnosis(JSON.parse(JSON.stringify(d))), d);
   assert.equal(asDiagnosis({ headline: 1 }), null);
   assert.equal(asDiagnosis(null), null);
@@ -198,4 +200,32 @@ test("defaultTls against real local sockets: refused, hang-up, plain HTTP, silen
   const { port } = spare.address() as import("node:net").AddressInfo;
   await new Promise((r) => spare.close(r));
   assert.deepEqual(await defaultTls("127.0.0.1", "site.test", 800, port), { kind: "refused" });
+});
+
+test("plain language glosses sit in brackets after the technical line", () => {
+  assert.equal(httpGloss(404), "the server is running, but there's no page at this address");
+  assert.equal(httpGloss(403), "the server is blocking access to this page");
+  assert.equal(httpGloss(401), "this page needs a login");
+  assert.equal(httpGloss(429), "too many requests, the site is rate-limiting visitors");
+  assert.equal(httpGloss(500), "the site's code crashed while loading this page");
+  assert.equal(httpGloss(502), "the server behind the site isn't answering");
+  assert.equal(httpGloss(504), "the server behind the site isn't answering");
+  assert.equal(httpGloss(503), "the site is temporarily unavailable or overloaded");
+  assert.equal(headlineGloss("no_ssl"), 'visitors will see a "Not secure" warning');
+  assert.equal(headlineGloss("dns_nxdomain"), "this domain name isn't registered or set up");
+  assert.equal(headlineGloss("tcp_refused"), "nothing on the server is accepting visitors");
+  assert.equal(withPlain("The page returned HTTP 404", httpGloss(404)), "The page returned HTTP 404 (the server is running, but there's no page at this address)");
+  assert.equal(withPlain("Ended.", "plain"), "Ended (plain).");
+  assert.equal(withPlain("Already (plain)", "plain"), "Already (plain)");
+  assert.deepEqual(splitPlain("No SSL certificate (visitors will see a \"Not secure\" warning)"), { main: "No SSL certificate", gloss: 'visitors will see a "Not secure" warning' });
+  const d = diagnosisFor("dns_nxdomain", { host: "shop.exampel-store.com" });
+  assert.match(d.headline, /\(this domain name isn't registered or set up\)/);
+  assert.match(d.steps[0].text, /\(this domain name isn't registered or set up\)/);
+  // Every diagnosis has a gloss on the headline (or a known HTTP one).
+  const codes = ["blocked","dns_nxdomain","dns_no_address","dns_servfail","dns_timeout","ipv6_only","tcp_refused","tcp_timeout","host_unreachable","no_ssl","https_blocked","ssl_expired","ssl_not_yet_valid","ssl_self_signed","ssl_hostname_mismatch","ssl_chain_incomplete","ssl_untrusted","ssl_protocol","ssl_handshake","http_5xx","http_4xx","redirect_loop","empty_reply","http_timeout","unknown"] as const;
+  for (const code of codes) {
+    const x = diagnosisFor(code, { host: "site.test", ips: ["1.2.3.4"], expiresAt: "2026-03-03T00:00:00Z", statusCode: code === "http_4xx" ? 404 : 503 });
+    assert.match(x.headline, / \(.+\)$/, code);
+    assert.doesNotMatch(x.headline + x.detail, /site's side|our checker|Our checker/i, code);
+  }
 });

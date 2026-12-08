@@ -4,6 +4,8 @@
  * that collect the facts live in diagnose.ts.
  */
 
+import { detailGloss, headlineGloss, httpGloss, noteGloss, stepGloss, withPlain } from "./plain";
+
 export type DiagCode =
   | "blocked"
   | "dns_nxdomain"
@@ -125,7 +127,7 @@ export function diagnosisFor(code: DiagCode, f: DiagFacts): Diagnosis {
   const connected = ip ? `${h} resolves to ${ip}, and the server accepts connections` : `${h} accepts connections`;
   const dns = dnsStep(f);
   const connectOk: DiagStep = { label: "Port 443", ok: true, text: "Connection opened" };
-  const httpPlain = f.httpStatus != null ? `Plain HTTP on port 80 answers (HTTP ${f.httpStatus}).` : "";
+  const httpPlain = f.httpStatus != null ? withPlain(`Plain HTTP on port 80 answers with HTTP ${f.httpStatus}.`, httpGloss(f.httpStatus)) : "";
   const fixHost = f.cname
     ? ` Your DNS points ${h} at ${f.cname.replace(/\.$/, "")}: add ${h} as a custom domain in that service's dashboard so it can issue the certificate.`
     : "";
@@ -225,16 +227,16 @@ export function diagnosisFor(code: DiagCode, f: DiagFacts): Diagnosis {
           headline: "No SSL certificate",
           summary: `${resolved}, but it has no working SSL certificate, so HTTPS fails.`,
           detail: closed
-            ? `Port 443 (HTTPS) is closed. ${httpPlain}`.trim()
+            ? `${withPlain("Port 443 (HTTPS) is closed.", "visitors using HTTPS can't open the site")} ${httpPlain}`.trim()
             : plain
-              ? `Port 443 answers with plain HTTP instead of HTTPS. ${httpPlain}`.trim()
-              : `The server accepted the connection on port 443 but closed it during the SSL handshake without presenting a certificate. ${httpPlain}`.trim(),
+              ? `${withPlain("Port 443 answers with plain HTTP instead of HTTPS.", "the site has no security certificate set up, so browsers show a warning")} ${httpPlain}`.trim()
+              : `${withPlain("The server accepted the connection on port 443 but closed it during the SSL handshake without presenting a certificate.", "the site has no security certificate set up, so browsers show a warning")} ${httpPlain}`.trim(),
           fix: `Install an SSL certificate for ${h} (most hosts and CDNs issue a free one) and turn HTTPS on.${fixHost}`,
           steps: [
             dns,
-            closed ? { label: "Port 443", ok: false, text: "Closed (connection refused)" } : connectOk,
+            closed ? { label: "Port 443", ok: false, text: "Closed, connection refused" } : connectOk,
             { label: "SSL certificate", ok: false, text: closed ? "None (HTTPS is off)" : "None presented" },
-            f.httpStatus != null ? { label: "HTTP", ok: true, text: `Plain HTTP answers (HTTP ${f.httpStatus})` } : skipped("HTTP"),
+            f.httpStatus != null ? { label: "HTTP", ok: true, text: `Plain HTTP answers with HTTP ${f.httpStatus}` } : skipped("HTTP"),
           ],
         };
       }
@@ -243,9 +245,9 @@ export function diagnosisFor(code: DiagCode, f: DiagFacts): Diagnosis {
           stage: "connect",
           headline: "HTTPS port is blocked",
           summary: `${resolved}. Plain HTTP works, but the secure port 443 never answered.`,
-          detail: `Connections to port 443 timed out. ${httpPlain}`.trim(),
+          detail: `${withPlain("Connections to port 443 timed out.", "visitors trying HTTPS can't reach the site")} ${httpPlain}`.trim(),
           fix: "Open port 443 in your firewall or security group and make sure your web server listens on it with an SSL certificate installed.",
-          steps: [dns, { label: "Port 443", ok: false, text: "Timed out" }, skipped("SSL certificate"), f.httpStatus != null ? { label: "HTTP", ok: true, text: `Plain HTTP answers (HTTP ${f.httpStatus})` } : skipped("HTTP")],
+          steps: [dns, { label: "Port 443", ok: false, text: "Timed out" }, skipped("SSL certificate"), f.httpStatus != null ? { label: "HTTP", ok: true, text: `Plain HTTP answers with HTTP ${f.httpStatus}` } : skipped("HTTP")],
         };
       case "ssl_expired": {
         const on = certDate(f.expiresAt);
@@ -329,7 +331,7 @@ export function diagnosisFor(code: DiagCode, f: DiagFacts): Diagnosis {
         const c = f.statusCode ?? 500;
         return {
           stage: "http",
-          headline: `Server error (HTTP ${c})`,
+          headline: `Server error: HTTP ${c}`,
           summary: `${h} answered, but with an error (${c} ${statusText(c)}), so visitors see an error page.`,
           detail: `The server returned HTTP ${c} ${statusText(c)}.`,
           fix: c === 502 || c === 504 || c >= 520
@@ -345,7 +347,7 @@ export function diagnosisFor(code: DiagCode, f: DiagFacts): Diagnosis {
         const guarded = c === 401 || c === 403 || c === 429;
         return {
           stage: "http",
-          headline: `Page returned an error (HTTP ${c})`,
+          headline: `Page returned an error: HTTP ${c}`,
           summary: `${h} answered, but with ${c} ${statusText(c)}.`,
           detail: guarded ? `HTTP ${c} often means a firewall, bot protection or login wall is turning away automated checks, so real visitors may be fine.` : `The server returned HTTP ${c} ${statusText(c)} for the home page.`,
           fix: guarded ? "If visitors can load the site, allow our checker in your firewall or bot protection. Otherwise remove the login or block." : "Check the home page route, recent deploys and that the domain points at the right site.",
@@ -391,7 +393,16 @@ export function diagnosisFor(code: DiagCode, f: DiagFacts): Diagnosis {
     }
   })();
 
-  return { code, ...b };
+  const statusCode = f.statusCode ?? null;
+  return {
+    code,
+    stage: b.stage,
+    headline: withPlain(b.headline, headlineGloss(code, statusCode)),
+    summary: b.summary,
+    detail: withPlain(b.detail, detailGloss(code, statusCode)),
+    fix: b.fix,
+    steps: b.steps.map((step) => ({ ...step, text: withPlain(step.text, stepGloss(step.label, step.text)) })),
+  };
 }
 
 /** Diagnosis for an HTTP answer that counts as "down" (4xx / 5xx). */
@@ -465,10 +476,10 @@ const isPageError = (s: number) => s >= 400 && s < 500;
 function pageNote(code: number): UptimeNote {
   const guarded = code === 401 || code === 403 || code === 429;
   return {
-    text: `The page returned HTTP ${code}`,
+    text: withPlain(`The page returned HTTP ${code}`, httpGloss(code)),
     detail: guarded
-      ? `HTTP ${code} ${statusText(code)} often means a firewall, bot protection or login wall is turning away automated checks, so real visitors may be fine.`
-      : `The server returned HTTP ${code} ${statusText(code)} for the home page.`,
+      ? withPlain(`HTTP ${code} ${statusText(code)} often means a firewall, bot protection or login wall is turning away automated checks, so real visitors may be fine.`, httpGloss(code))
+      : withPlain(`The server returned HTTP ${code} ${statusText(code)} for the home page.`, httpGloss(code)),
     fix: guarded
       ? "If visitors can load the site, allow our checker in your firewall or bot protection. Otherwise remove the login or block."
       : "Check the home page route, recent deploys and that the domain points at the right site.",
@@ -476,7 +487,8 @@ function pageNote(code: number): UptimeNote {
 }
 
 function sslNote(d: Diagnosis): UptimeNote {
-  return { text: SSL_NOTE[d.code]?.(d) ?? `HTTPS isn't working: ${lower(d.headline)}`, detail: d.detail || null, fix: d.fix || null };
+  const title = SSL_NOTE[d.code]?.(d) ?? `HTTPS isn't working: ${lower(d.headline)}`;
+  return { text: withPlain(title, noteGloss(title)), detail: d.detail || null, fix: d.fix || null };
 }
 
 const up = (notes: UptimeNote[], answeredVia: "https" | "http" | null = "https"): DownToolVerdict => ({ state: "up", notes, reason: null, answeredVia });

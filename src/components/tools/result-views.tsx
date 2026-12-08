@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { asDiagnosis, asVerdict, uptimeSteps, type Diagnosis, type DiagStep, type UptimeNote } from "@/lib/tools/diagnosis";
+import { splitPlain } from "@/lib/tools/plain";
 import { ExternalLink } from "./ExternalLink";
 
 type Data = Record<string, unknown>;
@@ -20,9 +21,14 @@ const date = (v: unknown) => {
 const daysTone = (d: number, warn: number): Tone => (d < 0 ? "bad" : d <= 7 ? "bad" : d <= warn ? "warn" : "ok");
 
 function Headline({ tone, big, small }: { tone: Tone; big: string; small: string }) {
+  // A plain-language gloss in brackets after a technical headline is shown smaller, same colour.
+  const head = splitPlain(big);
   return (
     <div>
-      <p className={`break-words font-display text-3xl font-medium tracking-tight sm:text-4xl ${TONE[tone]}`}>{big}</p>
+      <p className={`break-words font-display text-3xl font-medium tracking-tight sm:text-4xl ${TONE[tone]}`}>
+        {head.main}
+        {head.gloss && <span className="ml-2 align-middle text-base font-normal tracking-normal sm:text-lg">({head.gloss})</span>}
+      </p>
       <p className="mt-1 text-sm text-muted">{small}</p>
     </div>
   );
