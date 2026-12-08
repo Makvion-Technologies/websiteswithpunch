@@ -29,7 +29,7 @@ export const downChecker = {
         "500: the application crashed while building the page. Check your error logs.",
         "502 or 504: a proxy or CDN in front of your site couldn't get an answer from the origin server, which is usually down or overloaded.",
         "503: the server is overloaded or in maintenance mode.",
-        "Unreachable: no HTTP answer at all. The message explains why, for example a DNS lookup failure, a refused connection, a timeout or a certificate error.",
+        "No HTTP answer at all: the result names the exact problem on the site's side, for example a domain that doesn't exist, a refused connection, no SSL certificate or an expired one, and says how to fix it.",
       ],
     },
     {

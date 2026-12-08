@@ -109,7 +109,7 @@ export function resultCta(kind: ToolKind, d: Data, fast: boolean = FAST_CHECKS):
   const unreachable = d.status === "error" || !d.ok;
   return {
     tone: "red",
-    title: unreachable ? `We couldn't reach ${name} right now.` : `${name} is down right now.`,
+    title: unreachable ? `${name} isn't loading for visitors right now.` : `${name} is down right now.`,
     body: fast
       ? "Get an email when it's back up, and the next time it goes down."
       : "Get an email when it's back up, and the next time it goes down. We check once a day, so alerts aren't real-time.",

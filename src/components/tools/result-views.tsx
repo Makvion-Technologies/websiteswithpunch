@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { asDiagnosis, type Diagnosis } from "@/lib/tools/diagnosis";
 import { ExternalLink } from "./ExternalLink";
 
 type Data = Record<string, unknown>;
@@ -21,7 +22,7 @@ const daysTone = (d: number, warn: number): Tone => (d < 0 ? "bad" : d <= 7 ? "b
 function Headline({ tone, big, small }: { tone: Tone; big: string; small: string }) {
   return (
     <div>
-      <p className={`font-display text-3xl font-medium tracking-tight sm:text-4xl ${TONE[tone]}`}>{big}</p>
+      <p className={`break-words font-display text-3xl font-medium tracking-tight sm:text-4xl ${TONE[tone]}`}>{big}</p>
       <p className="mt-1 text-sm text-muted">{small}</p>
     </div>
   );
@@ -41,6 +42,45 @@ function Rows({ rows }: { rows: [string, ReactNode][] }) {
   );
 }
 
+const STEP_TONE = { true: TONE.ok, false: TONE.bad, null: "text-muted" } as const;
+
+/** The path the checker walked (DNS, connection, SSL, HTTP): shows where it broke and that the checker itself got through. */
+function Steps({ d }: { d: Diagnosis }) {
+  if (!d.steps.length) return null;
+  return (
+    <Rows rows={d.steps.map((s): [string, ReactNode] => [
+      s.label,
+      <span key={s.label}>
+        <span className={`mr-2 text-xs font-semibold uppercase tracking-wide ${STEP_TONE[String(s.ok) as "true" | "false" | "null"]}`}>
+          {s.ok === true ? "OK" : s.ok === false ? "Failed" : "Skipped"}
+        </span>
+        {s.text}
+      </span>,
+    ])} />
+  );
+}
+
+function Fix({ text }: { text: string }) {
+  return (
+    <p className="mt-4 text-sm leading-relaxed text-ink">
+      <span className="font-semibold">How to fix: </span>
+      {text}
+    </p>
+  );
+}
+
+/** A failed check named for what is wrong with the site: headline, who's at fault, the detail, the steps, the fix. */
+function DiagnosisView({ d }: { d: Diagnosis }) {
+  return (
+    <>
+      <Headline tone="bad" big={d.headline} small={d.summary} />
+      {d.detail && <p role="alert" className="mt-3 text-sm font-medium text-danger">{d.detail}</p>}
+      <Steps d={d} />
+      <Fix text={d.fix} />
+    </>
+  );
+}
+
 function Failed({ text }: { text: string }) {
   return <p role="alert" className="text-sm font-medium text-danger">{text}</p>;
 }
@@ -49,13 +89,23 @@ const daysText = (d: number) => (d < 0 ? `Expired ${-d} day${d === -1 ? "" : "s"
 
 export function SslResultView({ d }: { d: Data }) {
   const days = num(d.daysLeft);
-  if (!d.ok || days === null) return <Failed text={str(d.error) ?? "We couldn't read a certificate."} />;
+  const diag = asDiagnosis(d.diagnosis);
+  if (!d.ok || days === null) return diag ? <DiagnosisView d={diag} /> : <Failed text={str(d.error) ?? "We couldn't read a certificate."} />;
   const names = Array.isArray(d.altNames) ? (d.altNames as string[]) : [];
   const covers = names.length > 4 ? `${names.slice(0, 4).join(", ")} and ${names.length - 4} more` : names.join(", ") || "—";
   return (
     <>
-      <Headline tone={d.trusted ? daysTone(days, 30) : "bad"} big={daysText(days)} small={`SSL certificate for ${String(d.host)}`} />
-      {!d.trusted && <p className="mt-3 text-sm font-medium text-danger">{str(d.trustError) ?? "Browsers won't trust this certificate."}</p>}
+      {diag && !d.trusted ? (
+        <>
+          <Headline tone="bad" big={diag.headline} small={diag.summary} />
+          <p role="alert" className="mt-3 text-sm font-medium text-danger">{diag.detail || str(d.trustError) || "Browsers won't trust this certificate."}</p>
+        </>
+      ) : (
+        <>
+          <Headline tone={d.trusted ? daysTone(days, 30) : "bad"} big={daysText(days)} small={`SSL certificate for ${String(d.host)}`} />
+          {!d.trusted && <p className="mt-3 text-sm font-medium text-danger">{str(d.trustError) ?? "Browsers won't trust this certificate."}</p>}
+        </>
+      )}
       <Rows rows={[
         ["Expires", date(d.expiresAt)],
         ["Issuer", str(d.issuer) ?? "—"],
@@ -64,6 +114,7 @@ export function SslResultView({ d }: { d: Data }) {
         ["Covers", covers],
         ["Protocol", str(d.protocol) ?? "—"],
       ]} />
+      {diag && !d.trusted && <Fix text={diag.fix} />}
     </>
   );
 }
@@ -87,10 +138,12 @@ export function DomainResultView({ d }: { d: Data }) {
 export function DownResultView({ d }: { d: Data }) {
   const code = num(d.statusCode);
   const ms = num(d.latencyMs);
+  const diag = asDiagnosis(d.diagnosis);
   if (!d.ok || d.status === "error") {
+    if (diag) return <DiagnosisView d={diag} />;
     return (
       <>
-        <Headline tone="bad" big="Unreachable" small={`We couldn't load ${String(d.host)} from our server.`} />
+        <Headline tone="bad" big="Site didn't load" small={`${String(d.host)} didn't answer our request. The problem is on the site's side, not our checker.`} />
         <p className="mt-3 text-sm font-medium text-danger">{str(d.error) ?? "The request failed."}</p>
       </>
     );
@@ -101,7 +154,7 @@ export function DownResultView({ d }: { d: Data }) {
       <Headline
         tone={up ? "ok" : "bad"}
         big={up ? "It's up" : "It's down"}
-        small={up ? `${String(d.host)} answered our request.` : `${String(d.host)} answered with an error.`}
+        small={up ? `${String(d.host)} answered our request.` : diag?.summary ?? `${String(d.host)} answered with an error.`}
       />
       <Rows rows={[
         ["Status code", code ? String(code) : "—"],
@@ -109,6 +162,7 @@ export function DownResultView({ d }: { d: Data }) {
         ["Final URL", <ExternalLink key="url" url={d.finalUrl} />],
         ["Checked", date(d.checkedAt) + " " + (str(d.checkedAt) ? new Date(String(d.checkedAt)).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) : "")],
       ]} />
+      {!up && diag && <Fix text={diag.fix} />}
     </>
   );
 }
