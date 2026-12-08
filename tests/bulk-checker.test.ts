@@ -80,9 +80,9 @@ test("planForSites and the signup link pick the plan that fits the list", () => 
   assert.equal(planForSites(11), "pro");
   assert.equal(planForSites(20), "pro");
   assert.equal(planForSites(31), "business");
-  assert.equal(bulkSignupHref(4, "a.com"), "/signup?plan=starter&site=a.com");
-  assert.equal(bulkSignupHref(15, "https://b.com/x"), "/signup?plan=pro&site=b.com");
-  assert.equal(bulkSignupHref(15, "not a host"), "/signup?plan=pro");
+  assert.equal(bulkSignupHref(4, "a.com"), "/signup?plan=starter&site=a.com&from=bulk");
+  assert.equal(bulkSignupHref(15, "https://b.com/x"), "/signup?plan=pro&site=b.com&from=bulk");
+  assert.equal(bulkSignupHref(15, "not a host"), "/signup?plan=pro&from=bulk");
 });
 
 test("percent remaining: certificate lifetime for SSL, one-year term for domains", () => {

@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { TrackLink } from "@/components/analytics/TrackLink";
-import { rememberPendingSite } from "@/lib/pending-site";
+import { rememberPendingSite, rememberToolFrom } from "@/lib/pending-site";
 import { PLANS } from "@/lib/plans";
-import { trialSignupHref } from "@/lib/signup-link";
+import { toolDashboardHref, trialSignupHref } from "@/lib/signup-link";
 import { resultCta, type CtaTone } from "@/lib/tools/cta";
 import { otherChecks } from "@/lib/tools/cross-links";
 import type { ToolKind } from "./ToolResult";
@@ -48,7 +48,10 @@ export function ResultCta({ kind, host, data }: { kind: ToolKind; host: string; 
     title: `Get alerted if ${host} goes down or expires.`,
     body: "We monitor uptime, SSL and domain expiry and email you when something changes.",
   };
-  const remember = () => rememberPendingSite({ name: host, url: `https://${host}` });
+  const remember = () => {
+    rememberPendingSite({ name: host, url: `https://${host}` });
+    rememberToolFrom(kind);
+  };
   return (
     <aside
       aria-label="Monitor this site"
@@ -58,7 +61,7 @@ export function ResultCta({ kind, host, data }: { kind: ToolKind; host: string; 
       <p className="mt-1 text-sm leading-relaxed text-muted">{cta.body}</p>
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
         <TrackLink
-          href={signedIn ? "/dashboard" : trialSignupHref(host)}
+          href={signedIn ? toolDashboardHref(kind, host) : trialSignupHref(host, kind)}
           source={`tool-${kind}`}
           onClick={remember}
           className="inline-flex min-h-10 w-full items-center justify-center bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-hover sm:w-auto"
@@ -83,7 +86,7 @@ export function IsDownNudge() {
   return (
     <p className="mt-5 text-sm text-muted">
       Run a website?{" "}
-      <TrackLink href="/signup?plan=starter" source="is-down" className="font-medium text-accent underline underline-offset-4 hover:no-underline">
+      <TrackLink href={trialSignupHref(null, "is-down")} source="is-down" className="font-medium text-accent underline underline-offset-4 hover:no-underline">
         Get alerted when yours goes down
       </TrackLink>
       .

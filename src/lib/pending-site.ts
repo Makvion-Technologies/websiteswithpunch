@@ -1,3 +1,5 @@
+import { parseToolFrom, type ToolFrom } from "@/lib/tool-from";
+
 /**
  * A site checked on the homepage before signing up. Kept in this browser only (localStorage) for a
  * day; the dashboard offers to add it on the next visit, then forgets it.
@@ -75,4 +77,82 @@ export function countPendingSites(): number {
   } catch {
     return 0;
   }
+}
+
+
+const FROM_KEY = "wwp:pending-from";
+
+/** Remember which tool the visitor came from, alongside the pending site(s). */
+export function rememberToolFrom(from: ToolFrom | null) {
+  try {
+    if (!from) {
+      localStorage.removeItem(FROM_KEY);
+      return;
+    }
+    localStorage.setItem(FROM_KEY, JSON.stringify({ from, at: Date.now() }));
+  } catch {
+    // storage blocked: the `from` query param still carries the origin
+  }
+}
+
+function readToolFrom(): ToolFrom | null {
+  const raw = localStorage.getItem(FROM_KEY);
+  if (!raw) return null;
+  const v = JSON.parse(raw) as { from?: unknown; at?: number };
+  if (!v.at || Date.now() - v.at > MAX_AGE_MS) return null;
+  return parseToolFrom(v.from);
+}
+
+/** The stored origin, without clearing it (checkout body, pickup skeleton). */
+export function peekToolFrom(): ToolFrom | null {
+  try {
+    return readToolFrom();
+  } catch {
+    return null;
+  }
+}
+
+/** The stored origin, then cleared. */
+export function takeToolFrom(): ToolFrom | null {
+  try {
+    const from = readToolFrom();
+    localStorage.removeItem(FROM_KEY);
+    return from;
+  } catch {
+    return null;
+  }
+}
+
+function hostKey(url: string) {
+  return url.trim().toLowerCase().replace(/^https?:\/\//, "").split(/[/?#:]/)[0];
+}
+
+/**
+ * Pending sites from storage (and an optional ?site= fallback), then cleared.
+ * Used once by the dashboard pickup.
+ */
+export function gatherPending(siteFromUrl?: string | null): PendingSite[] {
+  const first = takePendingSite();
+  const list = takePendingSites();
+  const extra =
+    siteFromUrl && typeof siteFromUrl === "string"
+      ? [{ name: siteFromUrl, url: `https://${siteFromUrl}` }]
+      : [];
+  const all = [...(first ? [first] : []), ...list, ...extra];
+  const seen = new Set<string>();
+  const out: PendingSite[] = [];
+  for (const s of all) {
+    const k = hostKey(s.url);
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    out.push(s);
+  }
+  return out;
+}
+
+/** Attach the stored tool origin to a checkout POST so the return URL can land in the right view. */
+export function withCheckoutFrom<T extends Record<string, unknown>>(body: T): T & { from?: ToolFrom } {
+  if (typeof window === "undefined") return body;
+  const from = peekToolFrom();
+  return from ? { ...body, from } : body;
 }

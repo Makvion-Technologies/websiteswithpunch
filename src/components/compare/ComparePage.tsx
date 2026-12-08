@@ -11,7 +11,7 @@ import { CHECKED, DISCLAIMER, TRIAL_LINE, US } from "@/content/compare/wwp";
 import { TOOL_LINKS } from "@/content/links";
 import { CompareTable } from "./CompareTable";
 
-const START_HREF = "/signup?plan=starter";
+const START_HREF = "/signup?plan=starter&from=compare";
 const H2 = "font-display text-2xl font-medium tracking-tight text-ink sm:text-[1.7rem]";
 const P = "mt-4 text-base leading-relaxed text-muted";
 

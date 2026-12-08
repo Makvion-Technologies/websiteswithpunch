@@ -8,6 +8,7 @@ import { getEffectivePlan, PLANS, type PlanId } from "@/lib/plans";
 import { upgradeTargets } from "@/lib/upgrade-targets";
 import type { BillingInterval, PaidPlanId } from "@/lib/billing-interval";
 import { checkoutBody, choiceName, type PlanChoice } from "@/lib/plan-choice";
+import { withCheckoutFrom } from "@/lib/pending-site";
 import { useToast } from "@/components/Toast";
 import { PENDING_MESSAGE, STILL_PENDING_MESSAGE, awaitBilling } from "@/components/billing/awaitBilling";
 

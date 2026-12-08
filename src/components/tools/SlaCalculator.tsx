@@ -6,7 +6,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { TrackLink } from "@/components/analytics/TrackLink";
 import { track } from "@/lib/analytics/track";
 import { byCadence } from "@/lib/monitor/config";
-import { trialSignupHref } from "@/lib/signup-link";
+import { toolDashboardHref, trialSignupHref } from "@/lib/signup-link";
+import { rememberToolFrom } from "@/lib/pending-site";
 import {
   PERIODS,
   PERIOD_NOTE,
@@ -247,8 +248,9 @@ export function SlaCalculator({ ctaBody }: { ctaBody: string }) {
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
           <TrackLink
-            href={signedIn ? "/dashboard" : trialSignupHref()}
+            href={signedIn ? toolDashboardHref("uptime") : trialSignupHref(null, "uptime")}
             source="tool-uptime"
+            onClick={() => rememberToolFrom("uptime")}
             className="inline-flex min-h-10 w-full items-center justify-center bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-hover sm:w-auto"
           >
             {signedIn ? "Go to my dashboard" : "Start 30-day free trial"}

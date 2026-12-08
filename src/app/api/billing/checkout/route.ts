@@ -14,6 +14,7 @@ import { syncSubscription } from "@/lib/dodo-sync";
 import { blockIfScheduled, fail, loadUser, ON_HOLD_ERROR } from "@/lib/billing-route";
 import { isVerified } from "@/lib/email-verify";
 import { addsBlocksInWrongCurrency, checkoutCurrencyOptions, CUSTOM_USD_ONLY_ERROR } from "@/lib/dodo-currency";
+import { checkoutReturnUrl, parseToolFrom, type ToolFrom } from "@/lib/tool-from";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,6 +39,7 @@ export async function POST(req: Request) {
     body?.planId === "business" ? "business" : body?.planId === "starter" ? "starter" : "pro";
   const interval = parseInterval(body?.interval);
   const blocks = planId === "business" ? clampBlocks(body?.blocks) : 0;
+  const from = parseToolFrom(body?.from);
 
   if (user.dodoStatus === "on_hold") return fail(402, ON_HOLD_ERROR, "PAYMENT_FAILED");
   try {
@@ -47,7 +49,7 @@ export async function POST(req: Request) {
       const sub = await retrieveOrRelink(dodo, user);
       if (sub) return await changeInPlace(dodo, user, sub, planId, interval, blocks);
     }
-    return await newCheckout(dodo, user, planId, interval, blocks);
+    return await newCheckout(dodo, user, planId, interval, blocks, from);
   } catch (err) {
     console.error("billing checkout error", err);
     if (isDodoNotFound(err)) await logCatalogProblems(dodo, "checkout");
@@ -70,7 +72,7 @@ async function capacityBlock(blocks: number, currentBlocks = 0) {
   );
 }
 
-async function newCheckout(dodo: DodoPayments, user: User, planId: PaidPlanId, interval: BillingInterval, blocks: number) {
+async function newCheckout(dodo: DodoPayments, user: User, planId: PaidPlanId, interval: BillingInterval, blocks: number, from: ToolFrom | null) {
   const productId = productIdFor(planId, interval);
   if (!productId) return fail(503, missingCatalogMessage("plan", planId, interval), "PRICE_MISSING");
   const addonId = blocks > 0 ? extraAddonIdFor(interval) : null;
@@ -91,8 +93,9 @@ async function newCheckout(dodo: DodoPayments, user: User, planId: PaidPlanId, i
     ],
     customer: { customer_id: customerId },
     // Dodo appends subscription_id and status; the dashboard syncs from them right away.
-    return_url: `${appUrl()}/dashboard?checkout=done`,
-    cancel_url: `${appUrl()}/dashboard?checkout=canceled`,
+    // `from` lands a tool checkout on the matching dashboard view after auto-add.
+    return_url: checkoutReturnUrl(appUrl(), from),
+    cancel_url: checkoutReturnUrl(appUrl(), from, true),
     metadata: { userId: user.id, planId, interval, blocks: String(blocks) },
     // INR for plain plans when DODO_LOCALIZED_PRICING=1; Custom (add-on blocks) always USD.
     ...checkoutCurrencyOptions(blocks),

@@ -7,7 +7,8 @@ import { isVerified, maskEmail, resendCooldown } from "@/lib/email-verify";
 import { parseInterval } from "@/lib/billing-interval";
 import { parseChoice } from "@/lib/plan-choice";
 import { AuthShell } from "@/components/auth/AuthShell";
-import { cleanSiteParam } from "@/lib/signup-link";
+import { cleanSiteParam, toolDashboardHref } from "@/lib/signup-link";
+import { parseToolFrom } from "@/lib/tool-from";
 import { VerifyForm } from "./verify-form";
 
 export const metadata: Metadata = {
@@ -19,7 +20,7 @@ export const dynamic = "force-dynamic";
 
 export default async function VerifyEmailPage(
   props: {
-    searchParams: Promise<{ plan?: string; sites?: string; interval?: string; site?: string }>;
+    searchParams: Promise<{ plan?: string; sites?: string; interval?: string; site?: string; from?: string }>;
   }
 ) {
   const searchParams = await props.searchParams;
@@ -30,7 +31,9 @@ export default async function VerifyEmailPage(
     select: { id: true, email: true, emailVerified: true, createdAt: true },
   });
   if (!user) redirect("/login");
-  if (isVerified(user)) redirect("/dashboard");
+  const from = parseToolFrom(searchParams.from);
+  const site = cleanSiteParam(searchParams.site);
+  if (isVerified(user)) redirect(from ? toolDashboardHref(from, site) : "/dashboard");
 
   const [cooldown, active] = await Promise.all([
     resendCooldown(user.id),
@@ -49,7 +52,8 @@ export default async function VerifyEmailPage(
         hasCode={active > 0}
         choice={choice}
         interval={parseInterval(searchParams.interval)}
-        site={cleanSiteParam(searchParams.site)}
+        site={site}
+        from={from}
       />
     </AuthShell>
   );
