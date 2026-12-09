@@ -1,3 +1,4 @@
+import { post as paidLaunch } from "./posts/paid-website-launch-checklist";
 import { post as whyDown } from "./posts/why-is-my-website-down";
 import { post as sslExpired } from "./posts/ssl-certificate-expired";
 import { post as cert47 } from "./posts/ssl-certificate-validity-47-days";
@@ -17,6 +18,7 @@ import type { BlogPost } from "./types";
 
 /** Display order on /blog (the first post is featured). Add new posts at the top. */
 const ALL: BlogPost[] = [
+  paidLaunch,
   whyDown, sslExpired, cert47, domainExpires, nines, errors5xx, certbot,
   dns, redirects, cost, intervals, maintenance503, statusPage, checklist,
 ];
