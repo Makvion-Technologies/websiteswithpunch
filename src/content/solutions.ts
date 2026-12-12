@@ -28,7 +28,7 @@ export const agencies: SolutionContent = {
   path: "/for-agencies",
   title: "Website Monitoring for Web Agencies – Client Sites & SSL",
   description:
-    "Monitor every client site's uptime, SSL and domain expiry on one dashboard, with status pages per client and weekly reports. Priced by sites, not seats. 30-day free trial.",
+    "Monitor every client site's uptime, SSL and domain expiry on one dashboard, with a status page per client. Priced by sites, not seats. 30-day free trial.",
   eyebrow: "For web agencies",
   h1: "Website monitoring for web agencies",
   intro: "Every client site, certificate and domain renewal on one calm dashboard, so the next outage or expiry is something you catch, not something a client reports.",
@@ -91,7 +91,7 @@ export const freelancers: SolutionContent = {
   path: "/for-freelancers",
   title: "Website Monitoring for Freelance Web Developers",
   description:
-    "Monitor your retainer clients' sites for downtime, SSL and domain expiry, with instant email alerts before clients notice. Simple flat pricing from $5/month, 30 days free.",
+    "Monitor retainer client sites for downtime, SSL and domain expiry, with email alerts before clients notice. Flat pricing from $5/month, 30 days free.",
   eyebrow: "For freelancers",
   h1: "Website monitoring for freelance web developers",
   intro: "Keep an eye on every site you've built or maintain, and hear about downtime and expiring certificates before your client does.",
@@ -207,7 +207,7 @@ export const shopify: SolutionContent = {
   path: "/shopify-monitoring",
   title: "Shopify Store Monitoring – Uptime, Domain & SSL Checks",
   description:
-    "Monitor Shopify storefront uptime and your custom domain's SSL and expiry date, with instant alerts for merchants and Shopify agencies. From $5/month, 30-day free trial.",
+    "Monitor Shopify storefront uptime plus your custom domain's SSL and expiry date, with alerts for merchants and agencies. From $5/month, 30-day free trial.",
   eyebrow: "Shopify monitoring",
   h1: "Shopify store monitoring for merchants and agencies",
   intro: "Shopify runs the platform, but your custom domain, DNS and renewal dates are still yours. Know the moment your storefront stops answering or your domain is close to lapsing.",
