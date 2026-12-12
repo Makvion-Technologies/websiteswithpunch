@@ -26,7 +26,7 @@ const CHECKS = byCadence("Uptime checked every minute on paid plans", "Daily che
 
 export const agencies: SolutionContent = {
   path: "/for-agencies",
-  title: "Website Monitoring for Web Agencies – Client Sites, SSL & Domains",
+  title: "Website Monitoring for Web Agencies – Client Sites & SSL",
   description:
     "Monitor every client site's uptime, SSL and domain expiry on one dashboard, with status pages per client and weekly reports. Priced by sites, not seats. 30-day free trial.",
   eyebrow: "For web agencies",
@@ -89,7 +89,7 @@ export const agencies: SolutionContent = {
 
 export const freelancers: SolutionContent = {
   path: "/for-freelancers",
-  title: "Website Monitoring for Freelance Web Developers – Client Sites",
+  title: "Website Monitoring for Freelance Web Developers",
   description:
     "Monitor your retainer clients' sites for downtime, SSL and domain expiry, with instant email alerts before clients notice. Simple flat pricing from $5/month, 30 days free.",
   eyebrow: "For freelancers",
@@ -205,7 +205,7 @@ export const wordpress: SolutionContent = {
 
 export const shopify: SolutionContent = {
   path: "/shopify-monitoring",
-  title: "Shopify Store Monitoring – Uptime, Custom Domain & SSL Checks",
+  title: "Shopify Store Monitoring – Uptime, Domain & SSL Checks",
   description:
     "Monitor Shopify storefront uptime and your custom domain's SSL and expiry date, with instant alerts for merchants and Shopify agencies. From $5/month, 30-day free trial.",
   eyebrow: "Shopify monitoring",
