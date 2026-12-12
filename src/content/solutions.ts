@@ -149,7 +149,7 @@ export const wordpress: SolutionContent = {
   path: "/wordpress-monitoring",
   title: "WordPress Website Monitoring – Uptime, SSL & Domain Alerts",
   description:
-    "Monitor WordPress sites for downtime, SSL auto-renewal failures and domain expiry" + (HEARTBEATS ? ", plus WP-Cron heartbeats" : "") + ". No plugin needed. From $5/month, 30-day free trial.",
+    "Monitor WordPress sites for downtime, SSL renewal failures and domain expiry" + (HEARTBEATS ? ", plus WP-Cron" : "") + ". No plugin needed. From $5/month, 30-day free trial.",
   eyebrow: "WordPress monitoring",
   h1: "WordPress website monitoring, no plugin required",
   intro: "Know when a WordPress site goes down after an update, when its certificate fails to renew, or when its domain is close to expiring. We check from the outside, so there's nothing to install.",
