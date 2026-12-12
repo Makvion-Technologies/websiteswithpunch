@@ -37,6 +37,15 @@ const columns: { title: string; links: FooterLink[] }[] = [
     ],
   },
   {
+    title: "Use cases",
+    links: [
+      { label: "For web agencies", href: "/for-agencies" },
+      { label: "For freelancers", href: "/for-freelancers" },
+      { label: "WordPress monitoring", href: "/wordpress-monitoring" },
+      { label: "Shopify monitoring", href: "/shopify-monitoring" },
+    ],
+  },
+  {
     title: "Resources",
     links: [
       { label: "Blog", href: "/blog" },
@@ -100,7 +109,7 @@ export function Footer() {
               {EMAIL}
             </Link>
           </div>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4 sm:gap-x-8">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 sm:gap-x-8 xl:grid-cols-5">
             {columns.map((col) => (
               <nav key={col.title} aria-labelledby={`footer-${col.title}`}>
                 <h2 id={`footer-${col.title}`} className="font-display text-sm font-medium text-ink">

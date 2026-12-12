@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ComponentType } from "react";
-import { relatedFor } from "@/content/links";
+import { relatedFor, SOLUTION_LINKS } from "@/content/links";
+import { FEATURE_DEPTH } from "@/content/features/depth";
+import { BuyerDepth } from "@/components/buyer/BuyerDepth";
 import { Article } from "./Article";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { FaqBlock } from "./FaqBlock";
@@ -25,6 +27,8 @@ type Props = { content: FeatureContent; Visual: ComponentType; tool: { href: str
 
 /** Feature landing page: hero with the homepage's product visual, then explainer, FAQ and links. */
 export function FeaturePage({ content: c, Visual, tool }: Props) {
+  const depth = FEATURE_DEPTH[c.path];
+  const faqs = depth ? [...c.faqs, ...depth.faqs] : c.faqs;
   return (
     <div className="mx-auto max-w-6xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
       <Breadcrumbs items={[{ name: "Features", href: "/features" }, { name: c.eyebrow, href: c.path }]} />
@@ -54,10 +58,11 @@ export function FeaturePage({ content: c, Visual, tool }: Props) {
           <Visual />
         </div>
       </div>
+      {depth && <BuyerDepth d={depth} />}
       <div className={`mt-20 ${SPLIT}`}>
         <div className="min-w-0 space-y-16">
           <Article sections={c.sections} />
-          <FaqBlock faqs={c.faqs} />
+          <FaqBlock faqs={faqs} />
           <SoftCta
             title="Start monitoring with a free trial"
             body="Every plan covers uptime, SSL and domain checks on one dashboard. Starter covers 10 sites for $5/month and is free for 30 days; Pro covers 30 sites, Business 100 and Custom up to 500."
@@ -67,6 +72,7 @@ export function FeaturePage({ content: c, Visual, tool }: Props) {
           <div className="lg:sticky lg:top-24">
             <div className="space-y-10">
               <RailLinks title="Related" links={relatedFor(c.path, "features")} />
+              <RailLinks title="Built for" links={SOLUTION_LINKS} />
               <RailLinks title="Comparing tools?" links={[{ href: "/compare", title: "Compare monitoring tools", body: "How we compare with UptimeRobot, Better Stack, Pingdom and more." }]} />
             </div>
           </div>

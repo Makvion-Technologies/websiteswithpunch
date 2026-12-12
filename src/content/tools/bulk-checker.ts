@@ -21,7 +21,7 @@ export const bulkChecker = {
       h: "Why agencies and freelancers check expiry in bulk",
       p: [
         "If you look after sites for clients, renewals are spread across hosts, CDNs and registrars you don't control, and every client has a different setup. A certificate that auto-renews on one host may need a manual step on another, and the domain may sit in an account the client opened years ago. Checking sites one at a time is slow enough that it rarely happens, which is how an expired certificate or a lapsed domain gets found by a visitor instead of by you.",
-        "A single table sorted by days left turns that into a two-minute job. You see at a glance which certificates are inside their last 30 days, which domains renew next month, and which registries don't publish a date at all, so you know where to log in and check by hand. Export the CSV and you have a renewal list to share with the client or drop into your own tracker.",
+        "A single table sorted by days left turns that into a two-minute job. You see at a glance which certificates are inside their last 30 days, which domains renew next month, and which registries don't publish a date at all, so you know where to log in and check by hand. Export the CSV and you have a renewal list to share with the client or drop into your own tracker. If you run an agency or freelance, see how ongoing monitoring works [for web agencies](/for-agencies) and [for freelance developers](/for-freelancers), including [WordPress](/wordpress-monitoring) and [Shopify](/shopify-monitoring) sites.",
       ],
     },
     {

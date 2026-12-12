@@ -25,6 +25,14 @@ export const FEATURE_LINKS: RelatedLink[] = [
   { href: "/uptime-badges", title: "Uptime badges", body: "SVG badges for 30-day uptime and current status, with Markdown and HTML snippets." },
 ];
 
+/** Buyer-intent audience and platform pages. */
+export const SOLUTION_LINKS: RelatedLink[] = [
+  { href: "/for-agencies", title: "For web agencies", body: "Every client site, SSL and domain renewal on one dashboard, priced by sites, not seats." },
+  { href: "/for-freelancers", title: "For freelance developers", body: "Catch downtime and expiring certificates on retainer sites before your clients do." },
+  { href: "/wordpress-monitoring", title: "WordPress monitoring", body: "Uptime, SSL renewal and domain expiry for WordPress sites, wherever they're hosted." },
+  { href: "/shopify-monitoring", title: "Shopify store monitoring", body: "Storefront uptime plus custom domain and SSL checks for merchants and Shopify agencies." },
+];
+
 /** Related links for a page: the other pages first, never the page itself. */
 export function relatedFor(path: string, prefer: "tools" | "features") {
   const first = prefer === "tools" ? TOOL_LINKS : FEATURE_LINKS;

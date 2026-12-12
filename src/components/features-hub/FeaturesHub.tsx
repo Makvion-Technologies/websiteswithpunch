@@ -11,7 +11,7 @@ import { StatusPageVisual } from "@/components/marketing/StatusPageVisual";
 import { UptimeBadgeVisual } from "@/components/marketing/UptimeBadgeVisual";
 import { UptimeVisual } from "@/components/marketing/UptimeVisual";
 import { WeeklyReportVisual } from "@/components/marketing/WeeklyReportVisual";
-import { FEATURE_LINKS, TOOL_LINKS } from "@/content/links";
+import { FEATURE_LINKS, SOLUTION_LINKS, TOOL_LINKS } from "@/content/links";
 
 const VISUAL: Record<string, ComponentType> = {
   "/uptime-monitoring": UptimeVisual,
@@ -81,6 +81,25 @@ export function FeaturesHub() {
                 </li>
               );
             })}
+          </ul>
+        </div>
+      </section>
+
+      <section className="border-b border-rule bg-bg" aria-labelledby="features-solutions-title">
+        <div className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
+          <h2 id="features-solutions-title" className="font-display text-3xl font-medium text-ink sm:text-4xl">
+            Built for how you work
+          </h2>
+          <p className="mt-3 max-w-xl text-muted">The same dashboard, set up for agencies, freelancers, WordPress sites and Shopify stores.</p>
+          <ul className="mt-8 grid gap-px border border-rule bg-rule sm:grid-cols-2 lg:grid-cols-4">
+            {SOLUTION_LINKS.map((l) => (
+              <li key={l.href} className="bg-bg">
+                <Link href={l.href} className="block h-full px-5 py-5 hover:bg-surface">
+                  <span className="font-display text-base font-medium text-ink">{l.title} →</span>
+                  <span className="mt-1.5 block text-sm leading-relaxed text-muted">{l.body}</span>
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
       </section>
