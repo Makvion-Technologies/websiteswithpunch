@@ -3,13 +3,14 @@ import { BLOG_UPDATED, POSTS } from "@/content/blog";
 import { COMPETITORS } from "@/content/compare/competitors";
 import { CHECKED_ISO } from "@/content/compare/wwp";
 import { SITES } from "@/content/is-down";
-import { FEATURE_LINKS, TOOL_LINKS } from "@/content/links";
+import { FEATURE_LINKS, SOLUTION_LINKS, TOOL_LINKS } from "@/content/links";
 import { SITE_URL } from "@/lib/site-config";
 
 /** Public, indexable routes only (auth, app and API pages are excluded). */
 export default function sitemap(): MetadataRoute.Sitemap {
   const updated = new Date("2026-11-25");
   const legal = new Date("2026-10-05");
+  const buyer = new Date("2026-12-12"); // feature pages deepened + solution pages added
   const billingTerms = new Date("2026-11-25"); // terms + refund policy: paid-only plans and the Starter trial
   const page = (
     path: string,
@@ -26,7 +27,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/", 1, "weekly"),
     page("/pricing", 0.8),
     page("/features", 0.8),
-    ...FEATURE_LINKS.map((l) => page(l.href, 0.8)),
+    ...FEATURE_LINKS.map((l) => page(l.href, 0.8, "monthly", buyer)),
+    ...SOLUTION_LINKS.map((l) => page(l.href, 0.8, "monthly", buyer)),
     page("/tools", 0.8, "weekly"),
     page("/is-down", 0.8, "weekly"),
     ...SITES.map((s) => page(`/is-down/${s.host}`, 0.7, "weekly")),

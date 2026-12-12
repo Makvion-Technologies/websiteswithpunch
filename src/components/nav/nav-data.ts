@@ -29,6 +29,17 @@ export const NAV_MENUS: NavMenu[] = [
     footer: { href: "/pricing", label: "See plans and pricing" },
   },
   {
+    id: "solutions",
+    label: "Use cases",
+    items: [
+      { href: "/for-agencies", title: "For web agencies", desc: "Every client site, SSL and domain renewal, priced by sites.", icon: "chart" },
+      { href: "/for-freelancers", title: "For freelancers", desc: "Hear about downtime and expiries before your clients do.", icon: "pulse" },
+      { href: "/wordpress-monitoring", title: "WordPress monitoring", desc: "Uptime, SSL renewal and domain expiry. No plugin needed.", icon: "globe" },
+      { href: "/shopify-monitoring", title: "Shopify monitoring", desc: "Storefront uptime plus custom domain and SSL checks.", icon: "lock" },
+    ],
+    footer: { href: "/tools/bulk-ssl-domain-checker", label: "Check 20 client sites free" },
+  },
+  {
     id: "tools",
     label: "Free tools",
     items: [
