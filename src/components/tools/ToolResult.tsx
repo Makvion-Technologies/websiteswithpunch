@@ -1,6 +1,6 @@
 import { DomainResultView, DownResultView, SslResultView } from "./result-views";
 import { CheckPulse } from "./CheckPulse";
-import { CrossChecks, IsDownNudge, ResultCta } from "./ResultActions";
+import { CrossChecks, IsDownNudge, ResultCta, ResultTopCta } from "./ResultActions";
 
 export type ToolKind = "ssl" | "domain" | "down";
 type Data = Record<string, unknown>;
@@ -10,6 +10,7 @@ export function ToolResult({ kind, data, surface = "tool" }: { kind: ToolKind; d
   const host = String(data.host ?? "");
   return (
     <div className="mt-6 border-t border-rule pt-6">
+      {host && surface !== "is-down" ? <ResultTopCta kind={kind} host={host} data={data} /> : null}
       {kind === "ssl" && <SslResultView d={data} />}
       {kind === "domain" && <DomainResultView d={data} />}
       {kind === "down" && <DownResultView d={data} />}

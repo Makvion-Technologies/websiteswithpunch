@@ -6,7 +6,7 @@ import { TrackLink } from "@/components/analytics/TrackLink";
 import { rememberPendingSite, rememberToolFrom } from "@/lib/pending-site";
 import { PLANS } from "@/lib/plans";
 import { toolDashboardHref, trialSignupHref } from "@/lib/signup-link";
-import { resultCta, type CtaTone } from "@/lib/tools/cta";
+import { resultCta, topCtaText, type CtaTone } from "@/lib/tools/cta";
 import { otherChecks } from "@/lib/tools/cross-links";
 import type { ToolKind } from "./ToolResult";
 
@@ -26,6 +26,64 @@ export function CrossChecks({ kind, host }: { kind: ToolKind; host: string }) {
         </Link>
       ))}
     </nav>
+  );
+}
+
+/**
+ * Compact strip pinned to the top of a result (Clarity: visitors rarely scroll past the first
+ * screen). One line of copy and one button; the fuller offer stays under the result.
+ */
+export function TopStrip({
+  text,
+  href,
+  signedInHref,
+  source,
+  onClick,
+}: {
+  text: string;
+  href: string;
+  signedInHref: string;
+  source: string;
+  onClick?: () => void;
+}) {
+  const { status } = useSession();
+  const signedIn = status === "authenticated";
+  return (
+    <aside
+      aria-label="Monitor automatically"
+      className="mb-5 flex flex-col gap-3 border border-l-[3px] border-rule border-l-accent bg-accent-soft px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:px-5"
+    >
+      <div className="min-w-0">
+        <p className="break-words text-sm font-semibold leading-snug text-ink sm:text-base">{text}</p>
+        {!signedIn && <p className="mt-0.5 text-xs text-muted">30-day free trial · card required · cancel anytime</p>}
+      </div>
+      <TrackLink
+        href={signedIn ? signedInHref : href}
+        source={source}
+        onClick={onClick}
+        className="inline-flex min-h-10 w-full shrink-0 items-center justify-center bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-hover sm:w-auto"
+      >
+        {signedIn ? "Add to my dashboard" : "Start free trial"}
+      </TrackLink>
+    </aside>
+  );
+}
+
+/** Top-of-result strip for the single-domain checkers (SSL, domain, down). */
+export function ResultTopCta({ kind, host, data }: { kind: ToolKind; host: string; data: Record<string, unknown> }) {
+  const text = topCtaText(kind, data);
+  if (!text) return null;
+  return (
+    <TopStrip
+      text={text}
+      href={trialSignupHref(host, kind)}
+      signedInHref={toolDashboardHref(kind, host)}
+      source={`tool-${kind}-top`}
+      onClick={() => {
+        rememberPendingSite({ name: host, url: `https://${host}` });
+        rememberToolFrom(kind);
+      }}
+    />
   );
 }
 

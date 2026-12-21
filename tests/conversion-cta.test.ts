@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { resultCta, shortDate } from "../src/lib/tools/cta";
+import { bulkTopCtaText, resultCta, shortDate, topCtaText } from "../src/lib/tools/cta";
 import { autoAddOutcome } from "../src/lib/pending-site-add";
 
 const ssl = (daysLeft: number, extra: Record<string, unknown> = {}) => ({ ok: true, host: "example.com", daysLeft, trusted: true, ...extra });
@@ -85,4 +85,22 @@ test("auto-add outcomes: added, already there, or open the form", () => {
   assert.equal(autoAddOutcome(400, "DOMAIN_NOT_FOUND"), "manual");
   assert.equal(autoAddOutcome(429), "manual");
   assert.equal(autoAddOutcome(500), "manual");
+});
+
+test("top-of-result strip: contextual one-liners per tool", () => {
+  assert.equal(topCtaText("ssl", ssl(142), false), "Get alerted before example.com's SSL certificate expires");
+  assert.equal(topCtaText("domain", { ok: true, host: "www.example.com", domain: "example.com", daysLeft: 400 }, false), "Get alerted before example.com expires");
+  assert.equal(topCtaText("down", { ok: true, host: "example.com", status: "up" }, true), "Get alerted the minute example.com goes down");
+  // Daily checks: never claim "the minute".
+  const daily = topCtaText("down", { ok: true, host: "example.com", status: "down" }, false)!;
+  assert.equal(daily, "Get alerted when example.com goes down");
+  assert.doesNotMatch(daily, /minute|instant/i);
+  assert.equal(topCtaText("ssl", { ok: false, host: "x.com", daysLeft: null }, false), null);
+  assert.equal(topCtaText("down", {}, false), null);
+});
+
+test("top-of-result strip: bulk copy follows the number of domains", () => {
+  assert.equal(bulkTopCtaText(7), "Monitor these 7 domains automatically \u2014 get alerted before SSL or domains expire");
+  assert.match(bulkTopCtaText(1)!, /^Monitor this domain automatically/);
+  assert.equal(bulkTopCtaText(0), null);
 });

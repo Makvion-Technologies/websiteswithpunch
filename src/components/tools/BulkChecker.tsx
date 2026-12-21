@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { startTransition, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { TrackLink } from "@/components/analytics/TrackLink";
+import { TopStrip } from "./ResultActions";
 import { canDownloadExports } from "@/lib/exports";
 import { IconLock } from "@/components/marketing/icons";
 import { METER_FILL, METER_TEXT, METER_VARS, meterStyle } from "@/components/expiry-meters";
@@ -29,7 +30,7 @@ import {
   type BulkRow,
   type SortMode,
 } from "@/lib/tools/bulk";
-import { shortDate } from "@/lib/tools/cta";
+import { bulkTopCtaText, shortDate } from "@/lib/tools/cta";
 import { StageChip, ToolStage } from "./ToolStage";
 
 type Surface = "tool";
@@ -243,6 +244,8 @@ function BulkResults({
     }
   }
 
+  const bulkTop = bulkTopCtaText(hosts.length);
+
   function rememberList() {
     rememberToolFrom("bulk");
     if (!hosts.length) return;
@@ -251,6 +254,15 @@ function BulkResults({
   }
   return (
     <section aria-label="Results" className="mt-8">
+      {!running && bulkTop && (
+        <TopStrip
+          text={bulkTop}
+          href={bulkSignupHref(hosts.length, hosts[0])}
+          signedInHref={toolDashboardHref("bulk")}
+          source={`${surface}-bulk-top`}
+          onClick={rememberList}
+        />
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted" aria-live="polite">
           {running ? `Checking ${rows.length} domains… ${done} done` : `${rows.length} domain${rows.length === 1 ? "" : "s"} checked`}
