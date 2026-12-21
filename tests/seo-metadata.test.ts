@@ -35,17 +35,29 @@ function routeFor(path: string): Route {
 const paths = sitemap().map((e) => new URL(e.url).pathname);
 const routes = paths.map(routeFor);
 
-test("the sitemap covers every static route, blog post, tool page and is-down page", () => {
-  assert.ok(routes.length >= 250, `only ${routes.length} routes`);
+test("the sitemap covers every static route, blog post and tool page", () => {
+  assert.ok(routes.length >= 45, `only ${routes.length} routes`);
   for (const p of [
     "/", "/pricing", "/features", "/website-alerts", "/status-pages", "/weekly-reports", "/expiry-calendar",
     "/uptime-badges", "/ssl-certificate-monitoring", "/domain-expiry-monitoring", "/tools",
     "/tools/website-down-checker", "/tools/ssl-checker", "/tools/domain-expiry-checker", "/tools/uptime-calculator", "/tools/bulk-ssl-domain-checker",
     "/blog/certbot-auto-renewal", "/blog/fix-502-503-504-errors", "/blog/why-is-my-website-down",
     "/blog/ssl-certificate-expired", "/blog/what-happens-when-a-domain-expires",
-    "/is-down/zomato.com", "/is-down/passportindia.gov.in",
   ]) {
     assert.ok(paths.includes(p), `${p} is missing from the sitemap`);
+  }
+});
+
+test("the is-down pages are noindex, follow and stay out of the sitemap", async () => {
+  assert.deepEqual(paths.filter((p) => p === "/is-down" || p.startsWith("/is-down/")), []);
+  const { SITES } = await import("../src/content/is-down");
+  const pages: [string, Record<string, string>][] = [
+    ["/is-down/page", {}],
+    ...SITES.map((s): [string, Record<string, string>] => ["/is-down/[site]/page", { site: s.host }]),
+  ];
+  for (const [file, params] of pages) {
+    const { meta } = await loadPage(file, params);
+    assert.deepEqual((meta as PageMetadata).robots, { index: false, follow: true }, `${file} ${params.site ?? ""} must be noindex, follow`);
   }
 });
 

@@ -100,8 +100,8 @@ test("structured data on every sitemap page: valid JSON, named breadcrumbs, FAQs
       }
     }
   }
-  assert.ok(breadcrumbs >= 200, `only ${breadcrumbs} breadcrumb lists found`);
-  assert.ok(faqs >= 200, `only ${faqs} FAQPage blocks found`);
+  assert.ok(breadcrumbs >= 40, `only ${breadcrumbs} breadcrumb lists found`);
+  assert.ok(faqs >= 40, `only ${faqs} FAQPage blocks found`);
 });
 
 test("pages that Search Console flagged emit named breadcrumbs", async () => {

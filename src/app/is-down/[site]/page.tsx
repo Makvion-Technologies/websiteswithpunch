@@ -19,12 +19,14 @@ export async function generateMetadata(props: { params: Promise<Params> }): Prom
   const site = getSite(params.site);
   if (!site) return { title: "Not found" };
   const c = siteCopy(site);
-  return pageMeta({
+  const meta = pageMeta({
     path: `/is-down/${site.host}`,
     title: c.title,
     description: c.description,
     og: "is-down",
   });
+  // Off-vertical consumer pages: kept reachable by direct link, but not for search.
+  return { ...meta, robots: { index: false, follow: true } };
 }
 
 export default async function Page(props: { params: Promise<Params> }) {
