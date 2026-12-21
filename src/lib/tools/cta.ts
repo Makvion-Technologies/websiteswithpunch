@@ -128,3 +128,26 @@ export function resultCta(kind: ToolKind, d: Data, fast: boolean = FAST_CHECKS):
       : "Get an email when it's back up, and the next time it goes down. We check once a day, so alerts aren't real-time.",
   };
 }
+
+/**
+ * The one-line strip at the very top of a result, so the offer is visible without scrolling.
+ * Short and specific to what was checked. The down checker only says "the minute" when the
+ * minute checks are live; on the daily check it says "when" so nothing claims more than we do.
+ */
+export function topCtaText(kind: ToolKind, d: Data, fast: boolean = FAST_CHECKS): string | null {
+  const host = str(d.domain) ?? str(d.host);
+  if (!host) return null;
+  if (kind === "down") return fast ? `Get alerted the minute ${host} goes down` : `Get alerted when ${host} goes down`;
+  if (!d.ok || num(d.daysLeft) === null) return null;
+  return kind === "ssl"
+    ? `Get alerted before ${host}'s SSL certificate expires`
+    : `Get alerted before ${host} expires`;
+}
+
+/** Top-of-results strip for the bulk checker, worded from how many domains were checked. */
+export function bulkTopCtaText(n: number): string | null {
+  if (!Number.isFinite(n) || n < 1) return null;
+  return n === 1
+    ? "Monitor this domain automatically \u2014 get alerted before its SSL or domain expires"
+    : `Monitor these ${n} domains automatically \u2014 get alerted before SSL or domains expire`;
+}
