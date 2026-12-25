@@ -41,6 +41,9 @@
 - [How Often Should You Check Website Uptime?](https://www.websiteswithpunch.com/blog/uptime-check-intervals)
 - [99.9% Uptime Explained: Downtime per Month and Year](https://www.websiteswithpunch.com/blog/uptime-percentage-explained)
 - [Client Website Maintenance Checklist: What to Monitor](https://www.websiteswithpunch.com/blog/website-maintenance-checklist)
+- [Monitor 30+ Client Websites Without Per-Seat Pricing](https://www.websiteswithpunch.com/blog/how-to-monitor-30-plus-client-websites-without-per-seat-pricing)
+- [Prevent Client SSL and Domain Expiry Outages](https://www.websiteswithpunch.com/blog/prevent-client-ssl-and-domain-expiry-outages)
+- [UptimeRobot vs Better Stack vs Websites With Punch](https://www.websiteswithpunch.com/blog/uptimerobot-vs-better-stack-vs-websites-with-punch-for-agencies)
 - [Website Maintenance Without Hurting SEO: Use a 503](https://www.websiteswithpunch.com/blog/website-maintenance-without-hurting-seo)
 - [What Happens When a Domain Expires? Full Timeline](https://www.websiteswithpunch.com/blog/what-happens-when-a-domain-expires)
 - [Why Is My Website Down? 10 Common Causes and Fixes](https://www.websiteswithpunch.com/blog/why-is-my-website-down)
@@ -54,6 +57,12 @@
 - [HetrixTools alternative](https://www.websiteswithpunch.com/compare/hetrixtools-alternative)
 - [Freshping alternative](https://www.websiteswithpunch.com/compare/freshping-alternative)
 - [Uptime Kuma alternative](https://www.websiteswithpunch.com/compare/uptime-kuma-alternative)
+
+## Who it is for
+- [Website monitoring for web agencies](https://www.websiteswithpunch.com/for-agencies)
+- [Website monitoring for freelance web developers](https://www.websiteswithpunch.com/for-freelancers)
+- [WordPress website monitoring](https://www.websiteswithpunch.com/wordpress-monitoring)
+- [Shopify store monitoring](https://www.websiteswithpunch.com/shopify-monitoring)
 
 ## Key pages
 - [Home](https://www.websiteswithpunch.com/)
