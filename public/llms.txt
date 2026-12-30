@@ -78,6 +78,7 @@
 - [Cron job monitoring (heartbeats)](https://www.websiteswithpunch.com/cron-job-monitoring)
 - [Pricing](https://www.websiteswithpunch.com/pricing)
 - [FAQ](https://www.websiteswithpunch.com/#faq)
+- [About](https://www.websiteswithpunch.com/about): what Websites With Punch does, who it is for, how it works and the company behind it (Makvion Technologies LLP, LLPIN ACX-9309, India).
 - [Contact](https://www.websiteswithpunch.com/contact)
 - [Terms](https://www.websiteswithpunch.com/terms)
 - [Privacy](https://www.websiteswithpunch.com/privacy)
