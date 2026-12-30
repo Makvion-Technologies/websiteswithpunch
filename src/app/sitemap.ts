@@ -35,6 +35,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...POSTS.map((p) => page(`/blog/${p.slug}`, 0.6, "monthly", new Date(p.updated))),
     page("/referrals", 0.5),
     ...TOOL_LINKS.map((l) => page(l.href, 0.8, "weekly")),
+    page("/about", 0.5, "yearly", new Date("2026-12-30")),
     page("/contact", 0.5, "yearly", legal),
     page("/terms", 0.3, "yearly", billingTerms),
     page("/privacy", 0.3, "yearly", legal),

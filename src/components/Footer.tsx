@@ -62,6 +62,7 @@ const columns: { title: string; links: FooterLink[] }[] = [
   {
     title: "Company",
     links: [
+      { label: "About", href: "/about" },
       { label: "Contact us", href: contactHref("general") },
       { label: "Billing help", href: contactHref("billing") },
       { label: "Custom site limits", href: customPlanHref },
