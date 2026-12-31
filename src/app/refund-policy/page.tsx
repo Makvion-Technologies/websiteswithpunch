@@ -18,7 +18,7 @@ export default function RefundPolicyPage() {
     <LegalPage title="Refund & Cancellation Policy" updated="November 25, 2026" path="/refund-policy">
       <P>
         This policy explains how cancellations and refunds work for Websites With Punch, a website
-        monitoring software subscription operated by <strong>Makvion Technologies</strong>. It is
+        monitoring software subscription operated by <strong>Websites With Punch</strong>. It is
         part of our <A href="/terms">Terms of Service</A>. Starter comes with a 30-day free trial, so
         you can try the service before you pay.
       </P>

@@ -59,7 +59,7 @@ export const NAV_MENUS: NavMenu[] = [
       { href: "/blog", title: "Blog", desc: "Guides on uptime, SSL renewal, domains and fixing outages.", icon: "book" },
       { href: "/#faq", title: "FAQ", desc: "Checks, alerts, plans and billing, answered.", icon: "help" },
       { href: "/referrals", title: "Referral program", desc: `Earn ${ratePercent}% when friends you refer pay for a plan.`, icon: "gift" },
-      { href: "/about", title: "About", desc: "What Websites With Punch does, who it is for and the company behind it.", icon: "book" },
+      { href: "/about", title: "About", desc: "What Websites With Punch does, who it is for and how it works.", icon: "book" },
       { href: "/contact?topic=general", title: "Contact us", desc: "Questions or feedback? We reply within 1–2 business days.", icon: "mail" },
     ],
   },

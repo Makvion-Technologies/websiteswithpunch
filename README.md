@@ -130,10 +130,10 @@ vercel.json        Region and cron schedule
 
 ## Contributing
 
-Internal contributions follow the Makvion Technologies guide:
+Internal contributions follow the contributing guide:
 
 [CONTRIBUTING.md](https://github.com/Makvion-Technologies/.github/blob/main/CONTRIBUTING.md)
 
 ## License
 
-© Makvion Technologies LLP. All rights reserved.
+© Websites With Punch. All rights reserved.

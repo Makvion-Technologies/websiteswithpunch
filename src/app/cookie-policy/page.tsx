@@ -17,8 +17,7 @@ export default function CookiePolicyPage() {
   return (
     <LegalPage title="Cookie Policy" updated="November 26, 2026" path="/cookie-policy">
       <P>
-        This Cookie Policy explains how Websites With Punch, operated by{" "}
-        <strong>Makvion Technologies</strong>, based in India, uses cookies and similar storage when
+        This Cookie Policy explains how <strong>Websites With Punch</strong> uses cookies and similar storage when
         you visit{" "}
         <a
           className="text-accent underline underline-offset-2 hover:no-underline"

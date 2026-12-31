@@ -13,7 +13,7 @@ import { SITE_ALT_NAMES, SITE_NAME, SITE_URL } from "@/lib/site-config";
 const PATH = "/about";
 const TITLE = "About Websites With Punch: Uptime, SSL & Domain Monitoring";
 const DESCRIPTION =
-  "What Websites With Punch does, who it's for and how it works. Uptime, SSL and domain expiry monitoring, a product of Makvion Technologies LLP, based in India.";
+  "What Websites With Punch does, who it's for and how it works. We monitor uptime, SSL certificates and domain expiry, and send you alerts.";
 
 export const metadata = pageMeta({ path: PATH, title: TITLE, description: DESCRIPTION, og: "about" });
 export const dynamic = "force-static";
@@ -89,9 +89,7 @@ const STEPS = [
 
 const COMPANY = [
   { label: "Product", value: SITE_NAME },
-  { label: "Operated by", value: "Makvion Technologies LLP" },
-  { label: "LLPIN", value: "ACX-9309" },
-  { label: "Based in", value: "India" },
+  { label: "Operated by", value: SITE_NAME },
   { label: "Email", value: SUPPORT_EMAIL },
 ];
 
@@ -128,13 +126,6 @@ const organization = {
     contactType: "customer support",
     email: SUPPORT_EMAIL,
     url: SITE_URL + "/contact",
-  },
-  parentOrganization: {
-    "@type": "Organization",
-    name: "Makvion Technologies LLP",
-    url: "https://makvion.com",
-    address: { "@type": "PostalAddress", addressCountry: "IN" },
-    identifier: { "@type": "PropertyValue", propertyID: "LLPIN", value: "ACX-9309" },
   },
 };
 
@@ -308,21 +299,20 @@ export default function AboutPage() {
       <section className="border-b border-rule bg-bg" aria-labelledby="company-title">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
           <div className="min-w-0">
-            <p className="label-caps !text-accent">The company</p>
+            <p className="label-caps !text-accent">Who we are</p>
             <h2 id="company-title" className={"mt-3 " + H2}>
-              A product of Makvion Technologies LLP
+              We run Websites With Punch
             </h2>
             <div className={"mt-4 space-y-5 " + BODY}>
               <p>
-                {SITE_NAME} is a product of <strong className="font-medium text-ink">Makvion Technologies LLP</strong>{" "}
-                (LLPIN ACX-9309), an India-based company.
+                We build, operate and support <strong className="font-medium text-ink">{SITE_NAME}</strong> for freelancers, agencies and site owners.
               </p>
               <p>
                 Questions about monitoring, your plan or a custom site limit? Send a message through the{" "}
                 <Link href={contactHref("general")} className={TEXT_LINK}>
                   contact page
                 </Link>
-                . The team reads every enquiry and aims to reply within 1–2 business days.
+                . We read every enquiry and aim to reply within 1–2 business days.
               </p>
             </div>
             <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm">

@@ -20,11 +20,6 @@ export function HomeJsonLd() {
         alternateName: SITE_ALT_NAMES,
         url: SITE_URL,
         logo: `${SITE_URL}/icon-512.png`,
-        parentOrganization: {
-          "@type": "Organization",
-          name: "Makvion Technologies",
-          address: { "@type": "PostalAddress", addressCountry: "IN" },
-        },
       },
       {
         "@type": "WebSite",

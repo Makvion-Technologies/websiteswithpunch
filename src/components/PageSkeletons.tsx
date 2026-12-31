@@ -121,7 +121,7 @@ export function ContactSkeleton() {
             </Sk>
           </p>
           <p className="mt-3 max-w-md text-sm">
-            <Sk>Websites With Punch is a product operated by Makvion Technologies.</Sk>
+            <Sk>Write to us at the address above or send a message with the form.</Sk>
           </p>
           <dl className="mt-10 max-w-md border-t border-rule">
             {NOTES.map(([t, b]) => (

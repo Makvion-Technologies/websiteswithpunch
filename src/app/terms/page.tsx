@@ -5,7 +5,7 @@ import { byCadence } from "@/lib/monitor/config";
 
 const title = "Terms of Service";
 const description =
-  "Terms that apply when you use Websites With Punch, a website monitoring subscription by Makvion Technologies, including accounts, plans and acceptable use.";
+  "Terms that apply when you use Websites With Punch, a website monitoring subscription, including accounts, plans and acceptable use.";
 
 export const metadata: Metadata = {
   title,
@@ -23,7 +23,7 @@ export default function TermsPage() {
         <a className="text-accent underline underline-offset-2 hover:no-underline" href="https://websiteswithpunch.com">
           websiteswithpunch.com
         </a>
-        , a software product operated by <strong>Makvion Technologies</strong>, based in India
+        , a software product. This service is operated by <strong>Websites With Punch</strong>
         (&quot;we&quot;, &quot;us&quot;). By creating an account or using the service, you agree to
         these Terms, our <A href="/privacy">Privacy Policy</A> and our{" "}
         <A href="/refund-policy">Refund &amp; Cancellation Policy</A>.
@@ -123,7 +123,7 @@ export default function TermsPage() {
         monitoring results.
       </P>
       <P>
-        To the maximum extent permitted by applicable law, Makvion Technologies is not liable for
+        To the maximum extent permitted by applicable law, Websites With Punch is not liable for
         downtime of your websites, missed or delayed status changes or alert emails, expired certificates or domains,
         loss of data, business interruption, or consequential or indirect damages arising from your
         use of the service.

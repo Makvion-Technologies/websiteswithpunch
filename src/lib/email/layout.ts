@@ -98,7 +98,7 @@ ${e.code ? codeBlock(e.code) : ""}${e.button ? button(e.button.label, e.button.u
 </td></tr>
 <tr><td style="padding:20px 4px 0">
 <p class="wwp-muted" style="margin:0 0 6px;font-family:${FONT};font-size:12px;line-height:18px;color:${C.muted}">${e.reason}</p>
-<p class="wwp-muted" style="margin:0;font-family:${FONT};font-size:12px;line-height:18px;color:${C.muted}">Websites With Punch · A product by Makvion Technologies. · <a class="wwp-link" href="${CONTACT_URL}" style="color:${C.accent};text-decoration:underline">Contact us</a></p>
+<p class="wwp-muted" style="margin:0;font-family:${FONT};font-size:12px;line-height:18px;color:${C.muted}">Websites With Punch · <a class="wwp-link" href="${CONTACT_URL}" style="color:${C.accent};text-decoration:underline">Contact us</a></p>
 </td></tr>
 </table></td></tr></table>
 </body></html>`;
@@ -106,5 +106,5 @@ ${e.code ? codeBlock(e.code) : ""}${e.button ? button(e.button.label, e.button.u
 
 /** Plain-text twin: same words, links in full. */
 export function renderText(lines: string[]): string {
-  return `${lines.join("\n\n")}\n\n--\nWebsites With Punch · A product by Makvion Technologies.\nContact us: ${CONTACT_URL}\n`;
+  return `${lines.join("\n\n")}\n\n--\nWebsites With Punch\nContact us: ${CONTACT_URL}\n`;
 }

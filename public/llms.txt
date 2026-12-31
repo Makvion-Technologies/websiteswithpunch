@@ -1,6 +1,6 @@
 # Websites With Punch
 
-> Websites With Punch is a website monitor for freelancers, agencies and small businesses. It checks each website you add for uptime and response time every minute on every paid plan, checks SSL certificate expiry and domain expiry once a day, and shows all three on one dashboard. It also watches cron jobs and scheduled tasks with heartbeat URLs. It is a product by Makvion Technologies.
+> Websites With Punch is a website monitor for freelancers, agencies and small businesses. It checks each website you add for uptime and response time every minute on every paid plan, checks SSL certificate expiry and domain expiry once a day, and shows all three on one dashboard. It also watches cron jobs and scheduled tasks with heartbeat URLs.
 
 ## What it does
 - Uptime: an HTTPS request to each site's homepage every minute (following up to 5 redirects; on Custom, sites beyond the first 100 every 3 minutes) records up/down status, the HTTP status code and the response time. 2xx and 3xx count as up; 4xx and 5xx count as down. A failed check is retried and confirmed from a second location before it is recorded as an outage.
@@ -78,7 +78,7 @@
 - [Cron job monitoring (heartbeats)](https://www.websiteswithpunch.com/cron-job-monitoring)
 - [Pricing](https://www.websiteswithpunch.com/pricing)
 - [FAQ](https://www.websiteswithpunch.com/#faq)
-- [About](https://www.websiteswithpunch.com/about): what Websites With Punch does, who it is for, how it works and the company behind it (Makvion Technologies LLP, LLPIN ACX-9309, India).
+- [About](https://www.websiteswithpunch.com/about): what Websites With Punch does, who it is for, how it works and how to contact us.
 - [Contact](https://www.websiteswithpunch.com/contact)
 - [Terms](https://www.websiteswithpunch.com/terms)
 - [Privacy](https://www.websiteswithpunch.com/privacy)

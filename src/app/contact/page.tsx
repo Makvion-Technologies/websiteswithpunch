@@ -47,11 +47,11 @@ export default async function ContactPage() {
               </div>
               <div>
                 <dt className="label-caps">Company</dt>
-                <dd className="mt-1 text-ink">Makvion Technologies, India</dd>
+                <dd className="mt-1 text-ink">Websites With Punch</dd>
               </div>
             </dl>
             <p className="mt-4 text-muted">
-              Websites With Punch is a product operated by Makvion Technologies. Write to us at the
+              Write to us at the
               address above or send a message with the form.
             </p>
           </div>

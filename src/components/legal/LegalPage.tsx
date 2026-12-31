@@ -70,7 +70,7 @@ export function LegalContact({ lead = "Questions?" }: { lead?: string }) {
     <>
       <H2>Contact</H2>
       <P>
-        Websites With Punch is operated by <strong>Makvion Technologies</strong>, based in India.
+        This service is operated by <strong>Websites With Punch</strong>.
       </P>
       <P>
         {lead} Use our <A href="/contact?topic=general">contact form</A> or write to{" "}

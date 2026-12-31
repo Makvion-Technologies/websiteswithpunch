@@ -17,8 +17,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy Policy" updated="November 26, 2026" path="/privacy">
       <p>
-        Websites With Punch is a product operated by <strong>Makvion Technologies</strong>, based
-        in India (&quot;we&quot;, &quot;us&quot;, or &quot;our&quot;). This Privacy Policy explains
+        This service is operated by <strong>Websites With Punch</strong> (&quot;we&quot;, &quot;us&quot;, or &quot;our&quot;). This Privacy Policy explains
         how we collect, use, store, and protect information when you use{" "}
         <a className="text-accent underline underline-offset-2 hover:no-underline" href="https://websiteswithpunch.com">
           websiteswithpunch.com

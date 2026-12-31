@@ -133,8 +133,7 @@ export function Footer() {
           <FooterThemeSwitch />
         </div>
         <div className="flex flex-col gap-4 border-t border-rule py-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>© {year} Websites With Punch. All rights reserved. | A product by{" "}
-            <a href="https://makvion.com" target="_blank" rel="noopener" className="underline decoration-rule underline-offset-2 transition-colors hover:text-ink hover:decoration-current">Makvion Technologies</a>, India.
+          <p>© {year} Websites With Punch. All rights reserved.
           </p>
           <nav aria-label="Legal" className="flex flex-wrap gap-x-5 sm:justify-end lg:gap-y-2">
             {legal.map((l) => (
