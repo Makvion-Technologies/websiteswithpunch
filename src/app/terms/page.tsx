@@ -145,9 +145,7 @@ export default function TermsPage() {
 
       <H2>Governing Law</H2>
       <P>
-        These Terms are governed by the laws of India, and disputes arising from them or from the
-        service are subject to the jurisdiction of the courts of India. This does not limit any
-        rights you have under the mandatory consumer laws of the country where you live.
+        These terms are governed by the laws of India.
       </P>
 
       <LegalContact />
